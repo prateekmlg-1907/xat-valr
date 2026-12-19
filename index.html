@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="XAT VALR" />
+  <link rel="manifest" href="manifest.json" />
+  <title>XAT VALR Engine — Dynamic PYQ Sectional &amp; Practice</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121216;
+      --elev: #1c1c22;
+      --border: #27272f;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.12);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.12);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+    .pre-line { white-space: pre-line; line-height: 1.72; }
+
+    /* Layout Shell */
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto; padding: 0 16px;
+      height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--card); border: 1px solid rgba(34,211,238,0.45);
+      color: var(--cyan); font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+    .brand-tag {
+      font-size: 10px; font-family: var(--font-mono); text-transform: uppercase;
+      padding: 2px 6px; border-radius: 6px; background: var(--elev);
+      color: var(--muted); border: 1px solid var(--border);
+    }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .nav-tab {
+      padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      color: var(--muted); transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { background: var(--elev); color: var(--cyan); border: 1px solid var(--border); }
+
+    .status-pill {
+      display: flex; align-items: center; gap: 7px; padding: 5px 10px;
+      border-radius: 9px; background: var(--card); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); font-family: var(--font-mono);
+    }
+    .status-pill:hover { border-color: rgba(34,211,238,0.45); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    .dot.ok { background: var(--emerald); }
+    .dot.cyan { background: var(--cyan); }
+
+    .main {
+      flex: 1; max-width: 1240px; width: 100%; margin: 0 auto;
+      padding: 22px 16px 40px;
+    }
+
+    /* Typography & Cards */
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .section-label { font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .card-hover { transition: border-color 0.15s ease; }
+    .card-hover:hover { border-color: rgba(34,211,238,0.45); }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--cyan); color: #09090b; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--elev); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: rgba(34,211,238,0.5); }
+    .btn-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+    .btn-rose { background: var(--rose-dim); color: var(--rose); border: 1px solid rgba(244,63,94,0.35); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-family: var(--font-mono);
+      border: 1px solid var(--border); background: var(--elev); color: var(--muted);
+    }
+    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(34,211,238,0.3); }
+    .badge-emerald { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(16,185,129,0.3); }
+    .badge-rose { background: var(--rose-dim); color: var(--rose); border-color: rgba(244,63,94,0.3); }
+    .badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+
+    /* Pills & Inputs */
+    .pill {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .pill:hover { color: var(--text); border-color: #3f3f46; }
+    .pill.active { background: var(--cyan-dim); border-color: rgba(34,211,238,0.6); color: var(--cyan); font-weight: 500; }
+
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .input:focus { border-color: var(--cyan); }
+
+    .seg-group {
+      display: inline-flex; background: var(--bg); padding: 3px;
+      border-radius: 9px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 11px; font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .seg-btn.active { background: var(--elev); color: var(--cyan); }
+
+    /* CBT Workspace */
+    .cbt-layout { display: grid; grid-template-columns: 1fr 270px; gap: 16px; align-items: start; }
+    .cbt-header {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 18px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .timer-box {
+      display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border-radius: 9px; background: var(--bg); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+    }
+    .passage-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 16px; max-height: 290px; overflow-y: auto; margin-bottom: 16px;
+      font-size: 13.5px; color: #e4e4e7;
+    }
+    .q-stem { font-size: 14.5px; color: var(--text); margin-bottom: 18px; }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-card {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 12px; transition: all 0.14s ease;
+    }
+    .opt-card:hover { border-color: #3f3f46; }
+    .opt-card.selected { background: var(--cyan-dim); border-color: var(--cyan); }
+    .opt-letter {
+      width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .opt-card.selected .opt-letter { background: var(--cyan); color: #09090b; border-color: var(--cyan); }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .pal-btn {
+      height: 36px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px;
+      border: 1px solid var(--border); background: var(--elev); color: var(--muted);
+    }
+    .pal-btn.answered { background: var(--cyan); color: #09090b; border-color: var(--cyan); font-weight: 700; }
+    .pal-btn.marked { background: var(--amber-dim); color: var(--amber); border-color: var(--amber); }
+    .pal-btn.answered-marked { background: var(--cyan-dim); color: var(--cyan); border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+    .pal-btn.skipped { background: var(--bg); color: var(--rose); border-color: rgba(244,63,94,0.6); }
+    .pal-btn.current { outline: 2px solid #fff; outline-offset: 1px; }
+
+    /* Analysis View */
+    .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .metric-val { font-family: var(--font-mono); font-size: 24px; font-weight: 700; margin: 4px 0; }
+    .metric-sub { font-size: 11px; color: var(--muted); }
+
+    .diag-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+    td { padding: 10px 6px; border-bottom: 1px solid rgba(39,39,47,0.6); }
+
+    .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quad-box { padding: 12px; border-radius: 11px; border: 1px solid var(--border); }
+
+    .review-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+    .concept-card {
+      background: var(--elev); border: 1px solid rgba(34,211,238,0.35);
+      border-radius: var(--radius); padding: 18px; position: sticky; top: 74px;
+    }
+    .opt-review {
+      padding: 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .opt-review.is-right { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.05); }
+    .opt-review.is-wrong-pick { border-color: rgba(244,63,94,0.55); background: rgba(244,63,94,0.05); }
+    .opt-exp {
+      font-size: 12px; color: var(--muted); padding-top: 8px;
+      border-top: 1px solid rgba(39,39,47,0.7); line-height: 1.55;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(9,9,11,0.86); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; width: 100%; max-width: 420px;
+    }
+    .progress-track { width: 100%; height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: var(--cyan); transition: width 0.25s ease; }
+    .toast {
+      position: fixed; bottom: 22px; right: 18px; z-index: 80;
+      background: var(--elev); border: 1px solid rgba(34,211,238,0.5); color: var(--text);
+      padding: 10px 16px; border-radius: 11px; font-size: 12.5px; max-width: 340px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .grid-3, .diag-grid, .cbt-layout, .review-row { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .concept-card { position: static; }
+      .desktop-only { display: none !important; }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .brand-tag { display: none; }
+      .topbar-inner { height: auto; padding: 10px 12px; flex-wrap: wrap; }
+      .nav-tabs { width: 100%; justify-content: space-between; order: 3; }
+      .nav-tab { flex: 1; text-align: center; padding: 7px 6px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar" id="main-topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchView('launch')">
+        <div class="brand-mark">XV</div>
+        <span class="brand-name">XAT VALR Engine</span>
+        <span class="brand-tag">PYQ Dynamic</span>
+      </div>
+
+      <nav class="nav-tabs" id="main-nav">
+        <button class="nav-tab active" data-tab="launch" onclick="switchView('launch')">Dashboard / Launch</button>
+        <button class="nav-tab" data-tab="history" onclick="switchView('history')">History</button>
+        <button class="nav-tab" data-tab="sync" onclick="switchView('sync')">Sync &amp; PWA</button>
+      </nav>
+
+      <button class="status-pill" onclick="switchView('sync')" title="Engine & Sync Status">
+        <span class="dot" id="header-dot"></span>
+        <span id="header-status">Offline Demo</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ==================== VIEW 1: DASHBOARD / LAUNCH ==================== -->
+    <section id="view-launch" class="stack">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">VALR Command Center</h1>
+          <p class="page-sub">Authentic XAT PYQ-caliber sectional simulations and untimed topic drills.</p>
+        </div>
+        <div class="row">
+          <label class="status-pill" style="cursor:pointer;">
+            <input type="checkbox" id="toggle-demo-mode" onchange="toggleDemoMode(this.checked)" style="accent-color:var(--cyan);" />
+            <span>Instant Offline Demo</span>
+          </label>
+          <span class="badge badge-cyan" id="launch-model-badge">gemini-3.5-flash-lite</span>
+        </div>
+      </div>
+
+      <!-- 3 SECTIONAL TEST MODES -->
+      <div>
+        <div class="section-label">Timed Sectional Tests (XAT CBT Format · +1 / -0.25)</div>
+        <div class="grid-3">
+
+          <!-- Mode 1 -->
+          <div class="card card-hover stack" style="justify-content:space-between;">
+            <div class="stack" style="gap:10px;">
+              <div class="between">
+                <span class="badge badge-cyan">Mode 1</span>
+                <span class="mono" style="font-size:12px;color:var(--muted);">10 Qs · 18 mins</span>
+              </div>
+              <h2 style="font-size:16px;font-weight:600;">Non-RC / Non-Poem / Non-CR</h2>
+              <p style="font-size:12.5px;color:var(--muted);">
+                Pure high-ROI Verbal Ability: XAT Grammar A–F error-spotting grids, 5-option Para Jumbles, and Contextual Multi-Blank FIBs.
+              </p>
+              <div class="row" style="gap:6px;">
+                <span class="badge">Grammar Grids</span>
+                <span class="badge">Para Jumbles</span>
+                <span class="badge">Multi-Blank FIB</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="launchSectional('mode1')">Start Mode 1 Sectional</button>
+          </div>
+
+          <!-- Mode 2 -->
+          <div class="card card-hover stack" style="justify-content:space-between;">
+            <div class="stack" style="gap:10px;">
+              <div class="between">
+                <span class="badge badge-cyan">Mode 2</span>
+                <span class="mono" style="font-size:12px;color:var(--muted);">15 Qs · 28 mins</span>
+              </div>
+              <h2 style="font-size:16px;font-weight:600;">Non-RC / Non-Poem (+ CR)</h2>
+              <p style="font-size:12.5px;color:var(--muted);">
+                Combines Mode 1 with dense XAT Critical Reasoning: Best Inference, Necessary Assumption, Weaken, and Resolve Paradox.
+              </p>
+              <div class="row" style="gap:6px;">
+                <span class="badge">Critical Reasoning</span>
+                <span class="badge">Grammar Grids</span>
+                <span class="badge">PJ + FIB</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="launchSectional('mode2')">Start Mode 2 Sectional</button>
+          </div>
+
+          <!-- Mode 3 -->
+          <div class="card card-hover stack" style="justify-content:space-between;">
+            <div class="stack" style="gap:10px;">
+              <div class="between">
+                <span class="badge badge-emerald">Mode 3 · Full XAT</span>
+                <span class="mono" id="mode3-meta" style="font-size:12px;color:var(--muted);">26 Qs · 50 mins</span>
+              </div>
+              <h2 style="font-size:16px;font-weight:600;">Full XAT VALR Sectional</h2>
+              <p style="font-size:12.5px;color:var(--muted);">
+                Exact XAT blueprint: 3 RCs (9 Qs), 1 Poem (2 Qs), CR (4 Qs), Grammar Grids (4 Qs), Para Jumbles (3 Qs), Multi-Blank FIBs (4 Qs). Includes -0.10 skip penalty &gt;8.
+              </p>
+              <div class="between" style="padding-top:4px;">
+                <span style="font-size:12px;color:var(--muted);">Length</span>
+                <div class="seg-group">
+                  <button class="seg-btn active" id="m3-full-btn" onclick="setMode3Quick(false)">Full 26Q / 50m</button>
+                  <button class="seg-btn" id="m3-quick-btn" onclick="setMode3Quick(true)">Quick 13Q / 25m</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="launchSectional('mode3')">Start Mode 3 Sectional</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TOPIC-WISE PRACTICE (UNTIMED) -->
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <div class="section-label" style="margin-bottom:4px;">Untimed Drill · Quiet Background Stopwatch</div>
+            <h2 style="font-size:17px;font-weight:600;">Topic-Wise Practice</h2>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="clearPracticeTopics()">Clear Topics</button>
+        </div>
+
+        <div id="practice-topics-wrap" class="row" style="gap:8px;"></div>
+
+        <div class="grid-2" style="padding-top:12px;border-top:1px solid var(--border);">
+          <div>
+            <div class="section-label">Question Count</div>
+            <div class="row">
+              <button class="pill active" data-pcount="5" onclick="setPracticeCount(5)">5 Questions</button>
+              <button class="pill" data-pcount="10" onclick="setPracticeCount(10)">10 Questions</button>
+              <button class="pill" data-pcount="15" onclick="setPracticeCount(15)">15 Questions</button>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Difficulty</div>
+            <div class="row">
+              <button class="pill active" data-pdiff="XAT Standard" onclick="setPracticeDiff('XAT Standard')">XAT Standard</button>
+              <button class="pill" data-pdiff="Brutal" onclick="setPracticeDiff('Brutal')">XAT Brutal</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn btn-primary" onclick="launchPractice()">Start Untimed Topic Practice</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CBT TEST WORKSPACE ==================== -->
+    <section id="view-cbt" class="hidden">
+      <div class="cbt-header">
+        <div class="row">
+          <span id="cbt-title" style="font-weight:600;font-size:14px;">Sectional Test</span>
+          <span id="cbt-mode-badge" class="badge badge-cyan">Timed</span>
+          <span id="cbt-progress" class="badge">Q 1 / 10</span>
+        </div>
+        <div class="row">
+          <div class="timer-box">
+            <span class="dot cyan"></span>
+            <span id="cbt-timer">18:00</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="togglePaletteDrawer()">Palette</button>
+          <button class="btn btn-primary btn-sm" onclick="openSubmitModal()">Submit Test</button>
+        </div>
+      </div>
+
+      <div class="cbt-layout">
+        <!-- Main Question Area -->
+        <div class="card stack">
+          <div class="between" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
+            <div class="row" style="gap:8px;">
+              <span id="cbt-topic" class="badge badge-cyan">Grammar</span>
+              <span id="cbt-subtopic" style="font-size:12px;color:var(--muted);">Redundant Prepositions</span>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--muted);">+1 / -0.25</span>
+          </div>
+
+          <div id="cbt-passage" class="passage-box pre-line hidden"></div>
+          <div id="cbt-stem" class="q-stem pre-line"></div>
+          <div id="cbt-options" class="opt-list"></div>
+
+          <div class="between" style="padding-top:14px;border-top:1px solid var(--border);">
+            <div class="row">
+              <button class="btn btn-secondary btn-sm" onclick="clearResponse()">Clear Response</button>
+              <button class="btn btn-amber btn-sm" onclick="markAndNext()">Mark for Review &amp; Next</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-secondary btn-sm" id="btn-prev" onclick="moveQ(-1)">← Prev</button>
+              <button class="btn btn-primary btn-sm" onclick="saveAndNext()">Save &amp; Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Palette Sidebar -->
+        <aside class="card stack desktop-only" style="position:sticky;top:74px;">
+          <div class="section-label" style="margin-bottom:0;">Question Palette</div>
+          <div id="palette-desktop" class="palette-grid"></div>
+          <div class="grid-2" style="gap:8px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
+            <div class="row" style="gap:6px;"><span class="dot cyan"></span>Answered</div>
+            <div class="row" style="gap:6px;"><span class="dot" style="background:var(--amber);"></span>Marked</div>
+            <div class="row" style="gap:6px;"><span class="dot" style="background:var(--rose);"></span>Skipped</div>
+            <div class="row" style="gap:6px;"><span class="dot" style="background:var(--border);"></span>Unvisited</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DEEP POST-TEST ANALYSIS ==================== -->
+    <section id="view-analysis" class="hidden stack">
+      <div class="page-head">
+        <div>
+          <button class="btn btn-secondary btn-sm" onclick="switchView('history')" style="margin-bottom:8px;">← Back to History</button>
+          <h1 class="page-title" id="an-title">Session Analysis</h1>
+          <p class="page-sub" id="an-subtitle"></p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="switchView('launch')">New Test</button>
+      </div>
+
+      <!-- Executive Summary Strip -->
+      <div id="an-summary-strip" class="grid-5"></div>
+
+      <!-- Where You Fell Diagnostic Panel -->
+      <div class="diag-grid">
+        <div class="card" style="overflow-x:auto;">
+          <div class="section-label">Topic-Wise Breakdown</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Correct / Total</th>
+                <th>Accuracy</th>
+                <th>Avg Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="an-topic-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card stack" style="gap:14px;">
+          <div class="section-label" style="margin-bottom:0;">Speed vs. Accuracy Quadrant</div>
+          <div id="an-quadrants" class="quad-grid"></div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:13px;">
+            <div class="section-label" style="color:var(--cyan);margin-bottom:4px;">Actionable Score-Leak Insight</div>
+            <p id="an-insight" style="font-size:12.5px;color:#e4e4e7;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Review Controls -->
+      <div class="between" style="padding-top:8px;">
+        <h2 style="font-size:17px;font-weight:600;">Question-by-Question Deep Review</h2>
+        <div class="row" id="an-filters">
+          <button class="pill active" data-af="all" onclick="setAnalysisFilter('all')">All</button>
+          <button class="pill" data-af="wrong" onclick="setAnalysisFilter('wrong')">Wrong</button>
+          <button class="pill" data-af="skipped" onclick="setAnalysisFilter('skipped')">Skipped</button>
+          <button class="pill" data-af="marked" onclick="setAnalysisFilter('marked')">Marked</button>
+          <button class="pill" data-af="slowest" onclick="setAnalysisFilter('slowest')">Slowest</button>
+        </div>
+      </div>
+
+      <div id="an-questions-wrap" class="stack" style="gap:20px;"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: HISTORY ==================== -->
+    <section id="view-history" class="hidden stack">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Saved History &amp; Trends</h1>
+          <p class="page-sub">Revisit any past sectional test or topic practice with full explanations and concept cards.</p>
+        </div>
+        <div class="row" id="hist-filter-row">
+          <button class="pill active" data-hf="all" onclick="setHistoryFilter('all')">All</button>
+          <button class="pill" data-hf="sectional" onclick="setHistoryFilter('sectional')">Sectionals</button>
+          <button class="pill" data-hf="practice" onclick="setHistoryFilter('practice')">Practice</button>
+        </div>
+      </div>
+
+      <!-- Aggregate Stats -->
+      <div id="hist-agg-strip" class="grid-3"></div>
+
+      <!-- Sessions List -->
+      <div id="hist-list" class="grid-2"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: SYNC & PWA DEPLOY ==================== -->
+    <section id="view-sync" class="hidden stack">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Settings, Cloud Sync &amp; PWA Deploy</h1>
+          <p class="page-sub">Configure Gemini API, link PC &amp; Mobile via GitHub Gist, and export GitHub Pages PWA files.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Gemini Engine Settings -->
+        <div class="card stack">
+          <h2 style="font-size:15px;font-weight:600;">1. Gemini Dynamic Engine</h2>
+          <div>
+            <div class="section-label">Gemini API Key (Stored locally only)</div>
+            <input type="password" id="cfg-api-key" class="input mono" placeholder="AIzaSy..." />
+          </div>
+          <div>
+            <div class="section-label">Model ID</div>
+            <input type="text" id="cfg-model-id" class="input mono" value="gemini-3.5-flash-lite" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="saveEngineConfig()">Save Engine Config</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearApiKey()">Clear Key</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">
+            If no API key is set (or "Instant Offline Demo" is toggled on), the app automatically serves from the built-in 18-question XAT PYQ bank.
+          </p>
+        </div>
+
+        <!-- GitHub Gist Sync -->
+        <div class="card stack">
+          <div class="between">
+            <h2 style="font-size:15px;font-weight:600;">2. PC ↔ Mobile Shared History (GitHub Gist)</h2>
+            <span id="gist-sync-badge" class="badge">Not Linked</span>
+          </div>
+          <div>
+            <div class="section-label">GitHub Personal Access Token (gist scope)</div>
+            <input type="password" id="cfg-gh-token" class="input mono" placeholder="ghp_..." />
+          </div>
+          <div>
+            <div class="section-label">Private Gist ID (leave blank on 1st device to auto-create)</div>
+            <input type="text" id="cfg-gist-id" class="input mono" placeholder="Auto-generated on Initialize" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="syncWithGist(true)">Initialize / Sync Now</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportHistoryJSON()">Export JSON</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Import JSON
+              <input type="file" accept=".json" class="hidden" onchange="importHistoryJSON(event)" />
+            </label>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">
+            Uses smart two-way merge by session ID so PC and Mobile histories combine seamlessly without overwriting. Auto-syncs after every test.
+          </p>
+        </div>
+      </div>
+
+      <!-- PWA & GitHub Pages Kit -->
+      <div class="card stack">
+        <h2 style="font-size:15px;font-weight:600;">3. GitHub Pages &amp; Android Chrome Installable PWA Kit</h2>
+        <div class="row">
+          <button class="btn btn-secondary btn-sm" onclick="downloadPWAFile('manifest.json')">↓ Download manifest.json</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadPWAFile('sw.js')">↓ Download sw.js</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadPWAFile('icon-512.svg')">↓ Download icon-512.svg</button>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:14px;font-size:12.5px;color:#d4d4d8;">
+          <div class="section-label" style="color:var(--cyan);">4-Step Deployment Checklist</div>
+          <ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+            <li>Create a GitHub repository and upload this HTML file renamed as <code class="mono" style="color:var(--cyan);">index.html</code> alongside <code class="mono">manifest.json</code>, <code class="mono">sw.js</code>, and <code class="mono">icon-512.svg</code>.</li>
+            <li>Go to <strong>Repo Settings → Pages → Deploy from branch (main / root)</strong> and open your live HTTPS URL.</li>
+            <li>Open the URL in <strong>Android Chrome</strong>, tap the 3-dot menu, and tap <strong>Install App / Add to Home Screen</strong>.</li>
+            <li>Paste the same GitHub Token + Gist ID in <strong>Sync &amp; PWA</strong> on both PC and Mobile for a single shared history.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- LOADING MODAL -->
+<div id="loading-modal" class="modal-backdrop hidden">
+  <div class="modal-box stack">
+    <h3 style="font-size:15px;font-weight:600;">Synthesizing XAT VALR Paper</h3>
+    <p id="loading-msg" style="font-size:12.5px;color:var(--muted);">Preparing batches...</p>
+    <div class="progress-track"><div id="loading-bar" class="progress-fill" style="width:15%;"></div></div>
+  </div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div id="submit-modal" class="modal-backdrop hidden">
+  <div class="modal-box stack">
+    <h3 style="font-size:16px;font-weight:600;">Submit Session?</h3>
+    <div id="submit-stats" class="grid-3" style="text-align:center;background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"></div>
+    <p style="font-size:12.5px;color:var(--muted);">You will immediately enter Deep Post-Test Analysis with per-option explanations and Concept Side-Cards.</p>
+    <div class="row" style="justify-content:flex-end;">
+      <button class="btn btn-secondary btn-sm" onclick="closeSubmitModal()">Resume</button>
+      <button class="btn btn-primary btn-sm" onclick="finalizeSession()">Confirm Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE PALETTE DRAWER -->
+<div id="palette-modal" class="modal-backdrop hidden" onclick="if(event.target===this)togglePaletteDrawer()">
+  <div class="modal-box stack">
+    <div class="between">
+      <span class="section-label" style="margin:0;">Question Palette</span>
+      <button class="btn btn-secondary btn-sm" onclick="togglePaletteDrawer()">Close</button>
+    </div>
+    <div id="palette-mobile" class="palette-grid"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ==================== BUILT-IN 18-QUESTION XAT PYQ BANK ==================== */
+const OFFLINE_BANK = [
+  // 1. Grammar: Redundant Prepositions
+  {
+    id: "off_g1", topic: "Grammar", subtopic: "Redundant Prepositions (Trap 1)", passage: "",
+    stem: "Read the following sentences carefully.\n\nA. The managing partner discussed about the revised merger timeline with the board.\n\nB. The newly accredited syllabus comprises five core modules and two electives.\n\nC. Despite of the torrential monsoon, the delegates arrived on schedule.\n\nD. The forensic committee launched a formal investigation into the offshore transfers.\n\nE. The interns are still awaiting for final clearance from compliance.\n\nF. The regional team coped with the sudden server outage without halting operations.\n\nWhich option contains ONLY grammatically CORRECT sentences?",
+    targetTimeSec: 60,
+    options: [
+      { label: "A", text: "A, B, and D", isCorrect: false, explanation: "Sentence A is incorrect: 'discuss' is transitive and already means 'talk about', so 'discussed about' is redundant." },
+      { label: "B", text: "B, D, and F", isCorrect: true, explanation: "B correctly uses 'comprises' without 'of'; D correctly uses the noun 'investigation' with 'into'; F correctly uses 'coped with' (no 'up')." },
+      { label: "C", text: "B, C, and F", isCorrect: false, explanation: "Sentence C is incorrect: 'despite' already means 'in spite of', making 'despite of' a double-preposition error." },
+      { label: "D", text: "D, E, and F", isCorrect: false, explanation: "Sentence E is incorrect: 'await' already means 'wait for', so 'awaiting for' is redundant." },
+      { label: "E", text: "A, D, and F", isCorrect: false, explanation: "Sentence A contains the classic XAT redundant preposition 'discussed about'." }
+    ],
+    conceptCard: {
+      title: "Trap 1: Hidden Prepositions",
+      rule: "Transitive verbs like comprise, discuss, emphasize, await, investigate, and despite already carry a preposition inside their meaning.",
+      shortcut: "Expand the word mentally: 'discussed about' = 'talked about about'. If you hear an echo, kill the preposition. Note: Noun forms ('discussion about', 'investigation into') DO take prepositions.",
+      example: "✗ comprises of / despite of  →  ✓ comprises / despite"
+    }
+  },
+  // 2. Grammar: Subject-Verb Agreement
+  {
+    id: "off_g2", topic: "Grammar", subtopic: "Subject-Verb Agreement (Trap 2)", passage: "",
+    stem: "Read the following sentences carefully.\n\nA. The chief economist, along with two senior advisors, have submitted a dissent note.\n\nB. Neither the project lead nor the junior analysts were notified of the audit.\n\nC. The number of mid-sized exporters facing liquidity pressure has risen sharply.\n\nD. She is one of those turnaround specialists who consistently revives failing firms.\n\nE. A number of archival manuscripts were restored after the municipal flood.\n\nF. Neither of the two restructuring proposals address the persistent cash-flow gap.\n\nWhich option contains ONLY grammatically CORRECT sentences?",
+    targetTimeSec: 65,
+    options: [
+      { label: "A", text: "A, B, and C", isCorrect: false, explanation: "A is wrong: phrases introduced by 'along with' do not make a singular subject plural ('chief economist ... has')." },
+      { label: "B", text: "B, C, and E", isCorrect: true, explanation: "B follows the proximity rule ('analysts were'); C uses singular 'has' for 'The number of'; E uses plural 'were' for 'A number of'." },
+      { label: "C", text: "B, D, and E", isCorrect: false, explanation: "D is wrong: in 'one of those X who...', the verb matches plural X ('specialists who revive'), not 'one'." },
+      { label: "D", text: "C, E, and F", isCorrect: false, explanation: "F is wrong: 'Neither of the...' is always singular and requires 'addresses', not 'address'." },
+      { label: "E", text: "A, C, and E", isCorrect: false, explanation: "A fails subject-verb agreement across the 'along with' distractor." }
+    ],
+    conceptCard: {
+      title: "Trap 2: SVA Through Distractors",
+      rule: "Ignore parenthetical phrases (along with, as well as). 'The number of' is singular; 'A number of' is plural. 'Neither...nor' matches the closest subject.",
+      shortcut: "Cross out everything between commas and check only [Core Subject] + [Verb]. For 'one of those [plural] who', always use a plural verb unless 'the ONLY one' appears.",
+      example: "✗ The number of applicants have risen  →  ✓ The number ... has risen"
+    }
+  },
+  // 3. Grammar: Dangling & Misplaced Modifiers
+  {
+    id: "off_g3", topic: "Grammar", subtopic: "Dangling & Misplaced Modifiers (Trap 3)", passage: "",
+    stem: "Read the following sentences carefully.\n\nA. After reviewing the forensic ledger for three hours, the chief auditor's conclusion surprised the board.\n\nB. Burned by two consecutive defaults, institutional lenders demanded collateralized guarantees.\n\nC. Rushing to meet the disclosure deadline, several footnotes were omitted from the prospectus.\n\nD. Having secured backing from provincial governors, the trade envoy signed the tariff accord.\n\nE. Positioned along a seismic fault line, the municipal council rejected the subterranean rail hub.\n\nWhich option contains ONLY grammatically INCORRECT sentences?",
+    targetTimeSec: 65,
+    options: [
+      { label: "A", text: "A, B, and C", isCorrect: false, explanation: "B is correct: 'institutional lenders' are the exact ones burned by consecutive defaults." },
+      { label: "B", text: "A, C, and E", isCorrect: true, explanation: "In A, a 'conclusion' cannot review a ledger; in C, 'footnotes' cannot rush; in E, the 'council' is not positioned along a fault line—the rail hub is." },
+      { label: "C", text: "C, D, and E", isCorrect: false, explanation: "D is correct: 'the trade envoy' is the doer who secured backing." },
+      { label: "D", text: "A, C, and D", isCorrect: false, explanation: "D is grammatically sound; E is the third dangling modifier." },
+      { label: "E", text: "B, C, and E", isCorrect: false, explanation: "B properly attaches its participial modifier to 'institutional lenders'." }
+    ],
+    conceptCard: {
+      title: "Trap 3: The Comma-Doer Check",
+      rule: "The noun immediately following an opening participial phrase MUST be the actual doer of that opening action.",
+      shortcut: "Ask 'Who did the opening -ing/-ed action?' If the very first noun after the comma isn't that person/thing (especially possessive traps like 'auditor's conclusion'), kill the sentence.",
+      example: "✗ Walking in, the silence struck her  →  ✓ Walking in, she noticed the silence"
+    }
+  },
+  // 4. Grammar: Parallelism & Comparisons
+  {
+    id: "off_g4", topic: "Grammar", subtopic: "Parallelism & Comparisons (Trap 4)", passage: "",
+    stem: "Read the following sentences carefully.\n\nA. The turnaround role requires auditing cash flows, renegotiating debt, and to mentor plant heads.\n\nB. The productivity of the Bengaluru hub is significantly higher than that of the Pune hub.\n\nC. Unlike rival cloud providers, the startup's pricing model eliminates unpredictable egress fees.\n\nD. The committee preferred tightening capital norms to imposing an outright lending freeze.\n\nE. Not only did the regulator fine the brokerage, but it also suspended its derivatives license.\n\nWhich option contains ONLY grammatically CORRECT sentences?",
+    targetTimeSec: 65,
+    options: [
+      { label: "A", text: "A, B, and D", isCorrect: false, explanation: "A breaks parallelism: 'auditing', 'renegotiating', and 'to mentor' (should be 'mentoring')." },
+      { label: "B", text: "B, C, and E", isCorrect: false, explanation: "C makes an apples-to-oranges comparison: comparing 'rival cloud providers' (companies) to 'the startup's pricing model' (a model)." },
+      { label: "C", text: "B, D, and E", isCorrect: true, explanation: "B properly uses 'that of' for apples-to-apples comparison; D uses 'prefer X to Y' with parallel gerunds; E properly balances 'Not only... but also'." },
+      { label: "D", text: "A, D, and E", isCorrect: false, explanation: "A fails list parallelism." },
+      { label: "E", text: "B, C, and D", isCorrect: false, explanation: "C compares providers to a pricing model." }
+    ],
+    conceptCard: {
+      title: "Trap 4: Parallelism & Apples-to-Apples",
+      rule: "Items in lists and comparisons must match in grammatical form and logical category (compare company to company, metric to metric).",
+      shortcut: "Spot 'than', 'unlike', or 'and'. Check both sides like a weigh scale. Insert 'that of' / 'those of' when comparing attributes of two entities.",
+      example: "✗ GDP of India > France  →  ✓ GDP of India > that of France"
+    }
+  },
+  // 5. Grammar: Correlatives, Conditionals & Pronouns
+  {
+    id: "off_g5", topic: "Grammar", subtopic: "Conjunctions, Conditionals & Pronouns (Trap 5)", passage: "",
+    stem: "Read the following sentences carefully.\n\nA. Hardly had the central bank announced the rate cut than bond yields tumbled.\n\nB. Between you and me, the quarterly revenue guidance appears overly conservative.\n\nC. It is high time the exchange enforced stricter circuit breakers on mid-cap stocks.\n\nD. One must verify his credentials before accessing the encrypted vault.\n\nE. No sooner had the truce collapsed than crude prices surged past ninety dollars.\n\nWhich option contains ONLY grammatically CORRECT sentences?",
+    targetTimeSec: 60,
+    options: [
+      { label: "A", text: "A, B, and C", isCorrect: false, explanation: "A is wrong: 'Hardly/Scarcely' always pairs with 'when', never 'than'." },
+      { label: "B", text: "B, C, and E", isCorrect: true, explanation: "B uses object pronoun 'me' after preposition 'between'; C uses simple past 'enforced' after 'It is high time'; E pairs 'No sooner' with 'than'." },
+      { label: "C", text: "B, D, and E", isCorrect: false, explanation: "D shifts pronoun from 'One' to 'his'; it must be 'one's credentials'." },
+      { label: "D", text: "A, C, and E", isCorrect: false, explanation: "A mispairs 'Hardly' with 'than'." },
+      { label: "E", text: "C, D, and E", isCorrect: false, explanation: "D violates 'one -> one's' pronoun consistency." }
+    ],
+    conceptCard: {
+      title: "Trap 5: Fixed Pairs & Triggers",
+      rule: "Hardly/Scarcely...when; No sooner...than; Between + object pronoun (me/him/us); It is high time + Simple Past; One...one's.",
+      shortcut: "Memorize the 4 instant triggers: Hardly→when, No sooner→than, Between→me, High time→past tense.",
+      example: "✗ Hardly had he left than...  →  ✓ Hardly had he left when..."
+    }
+  },
+  // 6. Critical Reasoning: Inference
+  {
+    id: "off_cr1", topic: "Critical Reasoning", subtopic: "Best Inference", passage: "",
+    stem: "Organizations routinely equate visible busyness with commitment, rewarding employees who answer emails at midnight while overlooking those who finish equivalent work within regular hours. Over time, capable workers learn that efficiency is penalized with extra tasks rather than autonomy. Consequently, the appearance of exhaustion becomes a safer career strategy than actual output.\n\nWhich of the following can be BEST inferred from the passage?",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "Employees who work late hours produce lower-quality work than those who finish within regular hours.", isCorrect: false, explanation: "Unsupported comparison: the passage says work is 'equivalent', not that late-hour work is lower quality." },
+      { label: "B", text: "Organizational incentive structures can inadvertently discourage genuine efficiency.", isCorrect: true, explanation: "Directly supported: rewarding visible busyness and penalizing efficiency with extra tasks makes appearing exhausted safer than being efficient." },
+      { label: "C", text: "All organizations fail to measure employee productivity accurately.", isCorrect: false, explanation: "Extreme modifier trap: 'routinely' does not mean 'all organizations'." },
+      { label: "D", text: "Granting employees greater autonomy will eliminate late-night emailing altogether.", isCorrect: false, explanation: "Extreme & prescriptive jump: 'eliminate altogether' is far beyond what the text supports." },
+      { label: "E", text: "Capable workers deliberately sabotage their output to avoid extra assignments.", isCorrect: false, explanation: "Distortion: they perform 'the appearance of exhaustion', not deliberate sabotage of output." }
+    ],
+    conceptCard: {
+      title: "CR: Best Inference Protocol",
+      rule: "A valid inference must be 100% provable using ONLY the facts in the passage, with zero outside assumptions.",
+      shortcut: "Kill options with extreme words (all, never, eliminate altogether) or new comparisons not stated in the text. Favor cautious modals ('can', 'may').",
+      example: "Text: 'routinely'  →  ✗ 'All firms'  |  ✓ 'Incentives can discourage...'"
+    }
+  },
+  // 7. Critical Reasoning: Weaken
+  {
+    id: "off_cr2", topic: "Critical Reasoning", subtopic: "Weaken Causal Claim", passage: "",
+    stem: "Six months after City X introduced congestion pricing in its downtown core, vehicular traffic fell by 22% and retail footfall dropped by 15%. Local merchant associations concluded that congestion pricing was crippling downtown commerce and demanded an immediate repeal of the toll.\n\nWhich of the following, if true, MOST SERIOUSLY WEAKENS the merchant associations' argument?",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "Several European cities have used congestion pricing revenues to modernize public buses.", isCorrect: false, explanation: "Irrelevant scope shift: revenue usage in Europe does not challenge whether the toll caused City X's footfall drop." },
+      { label: "B", text: "Traffic volume in City X had been rising steadily for five years prior to the toll.", isCorrect: false, explanation: "Background context only; does not weaken the causal link between the toll and retail footfall." },
+      { label: "C", text: "During the same six-month period, neighboring suburban malls without congestion pricing saw an 18% drop in footfall amid a regional downturn.", isCorrect: true, explanation: "Classic Alternate Cause weakener: if untolled malls dropped even more (18% vs 15%), the regional downturn—not congestion pricing—explains the slump." },
+      { label: "D", text: "Most downtown commuters reported significantly shorter travel times after the toll began.", isCorrect: false, explanation: "Scope shift: shorter commute times do not disprove that retail footfall fell due to the toll." },
+      { label: "E", text: "Downtown retailers recorded a modest rise in online delivery orders two years before the toll.", isCorrect: false, explanation: "Outdated timeframe (two years prior) that fails to explain the sudden 6-month drop." }
+    ],
+    conceptCard: {
+      title: "CR: Weakening Causal Claims",
+      rule: "When an argument claims 'X happened, then Y happened, so X caused Y', attack the causal bridge—never deny the stated facts.",
+      shortcut: "Hunt for 3 weapons: (1) Alternate Cause (Z caused Y), (2) Reverse Causation (Y caused X), or (3) Control Group showing Y happened even without X.",
+      example: "Toll → Footfall fell. Weakener: Untolled malls fell even more."
+    }
+  },
+  // 8. Critical Reasoning: Necessary Assumption
+  {
+    id: "off_cr3", topic: "Critical Reasoning", subtopic: "Necessary Assumption", passage: "",
+    stem: "A pharmaceutical regulator plans to ban direct-to-consumer advertising of prescription drugs, arguing that such ads pressure physicians into prescribing expensive brand-name medications when cheaper generic equivalents would work equally well.\n\nWhich of the following is an ASSUMPTION on which the regulator's argument depends?",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "Generic medications are always completely free of side effects.", isCorrect: false, explanation: "Too extreme and irrelevant; the argument only compares efficacy ('equally well'), not zero side effects." },
+      { label: "B", text: "Physicians are at least sometimes influenced by patient requests triggered by drug advertisements.", isCorrect: true, explanation: "Negation Test: If physicians are NEVER influenced by ad-driven patient requests, the ads cannot 'pressure physicians into prescribing' brand-name drugs, collapsing the argument." },
+      { label: "C", text: "Pharmaceutical companies spend more on advertising than on clinical research.", isCorrect: false, explanation: "Out of scope: company budget ratios are not needed for the regulator's claim." },
+      { label: "D", text: "Banning advertisements will immediately cut national healthcare expenditure by half.", isCorrect: false, explanation: "Extreme quantitative claim ('cut by half') not required by the argument." },
+      { label: "E", text: "Most patients prefer brand-name drugs even when physicians recommend generics.", isCorrect: false, explanation: "Not necessary: even a minority of patients pressuring doctors suffices for the regulator's concern." }
+    ],
+    conceptCard: {
+      title: "CR: The Negation Test (Assumptions)",
+      rule: "A necessary assumption is an unstated premise that MUST be true for the conclusion to hold.",
+      shortcut: "Insert 'NOT' into your shortlisted option. If the author's conclusion immediately collapses, you have the right answer. If the argument survives, eliminate it.",
+      example: "Negate B: 'Physicians are never influenced by ads' → Argument dies!"
+    }
+  },
+  // 9. Critical Reasoning: Resolve Paradox
+  {
+    id: "off_cr4", topic: "Critical Reasoning", subtopic: "Resolve Paradox", passage: "",
+    stem: "Over the past decade, Airline Z replaced its aging fleet with aircraft that are 25% more fuel-efficient per passenger-kilometer. Yet during the same decade, Airline Z's total annual carbon emissions increased by 18%.\n\nWhich of the following, if true, BEST resolves the apparent discrepancy?",
+    targetTimeSec: 70,
+    options: [
+      { label: "A", text: "Competing airlines also upgraded their fleets to more fuel-efficient models during the same decade.", isCorrect: false, explanation: "Competitors' actions do not explain why Airline Z's own total emissions rose." },
+      { label: "B", text: "Aviation fuel prices fluctuated sharply due to geopolitical tensions over the past ten years.", isCorrect: false, explanation: "Fuel price fluctuations do not explain higher physical carbon emissions." },
+      { label: "C", text: "Lower per-seat fuel costs enabled Airline Z to slash fares and expand its total flight volume by over 50%.", isCorrect: true, explanation: "Resolves both facts simultaneously (Jevons Paradox): per-km efficiency improved 25%, but total flight volume grew 50%+, pushing net emissions up 18%." },
+      { label: "D", text: "Airline Z retired its oldest short-haul aircraft before retiring its long-haul fleet.", isCorrect: false, explanation: "Retirement sequence alone does not explain an overall 18% increase in total emissions." },
+      { label: "E", text: "Carbon offset programs became more expensive for commercial carriers over the decade.", isCorrect: false, explanation: "Offset pricing does not change the airline's gross physical carbon emissions." }
+    ],
+    conceptCard: {
+      title: "CR: Resolving a Paradox",
+      rule: "Two facts seem to contradict each other. Do NOT deny either fact—find the third fact that allows BOTH to be true at once.",
+      shortcut: "Watch for Rate vs. Total traps! Efficiency (rate per unit) can improve while Total output/emissions rises if Volume explodes.",
+      example: "Rate ↓ 25% + Volume ↑ 50% = Total Emissions ↑ 18%."
+    }
+  },
+  // 10. Para Jumble 1
+  {
+    id: "off_pj1", topic: "Para Jumbles", subtopic: "5-Option XAT PJ", passage: "",
+    stem: "Arrange the following sentences in the most logical order to form a coherent paragraph.\n\nA. Yet this very friction is what forces a reader to slow down and interrogate an idea rather than merely consume it.\n\nB. Modern digital platforms are engineered to eliminate every trace of cognitive friction from reading.\n\nC. When friction disappears altogether, reading feels effortless, but retention quietly collapses.\n\nD. Infinite scrolls, algorithmic summaries, and bite-sized highlights promise instant comprehension with zero effort.\n\nE. Print books, by contrast, impose deliberate friction—pages to turn, margins to pause at, and no hyperlinks to escape into.",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "BDEAC", isCorrect: false, explanation: "Places C ('When friction disappears') after A (which discusses print friction), breaking the contrast flow." },
+      { label: "B", text: "BDCEA", isCorrect: true, explanation: "B introduces eliminating friction → D gives digital examples → C shows the consequence when friction disappears → E contrasts with print friction → A ('this very friction') directly refers back to E." },
+      { label: "C", text: "DBCEA", isCorrect: false, explanation: "D gives specific examples before the general thesis in B." },
+      { label: "D", text: "BDAEC", isCorrect: false, explanation: "A ('this very friction') cannot follow D because D is about eliminating friction, not imposing it." },
+      { label: "E", text: "EBDCA", isCorrect: false, explanation: "E contains 'by contrast', so it cannot open the paragraph." }
+    ],
+    conceptCard: {
+      title: "XAT Para Jumbles: Option-First",
+      rule: "Never build from scratch when 5 options are given. Audit openers and lock one mandatory pair.",
+      shortcut: "Kill openers with 'by contrast' (E) or 'Yet' (A). Pair 'deliberate friction' (E) → 'this very friction' (A). Only option B has EA at the end with B opening!",
+      example: "E ('deliberate friction') → A ('this very friction') = Mandatory Pair EA"
+    }
+  },
+  // 11. Para Jumble 2
+  {
+    id: "off_pj2", topic: "Para Jumbles", subtopic: "5-Option XAT PJ", passage: "",
+    stem: "Arrange the following sentences in the most logical order to form a coherent paragraph.\n\nA. By the time these hidden maintenance liabilities surface, the executives who harvested the short-term bonuses have usually moved on.\n\nB. Quarterly earnings pressure often tempts industrial firms to defer routine equipment maintenance.\n\nC. On paper, this deferral immediately inflates operating margins and delights impatient institutional investors.\n\nD. Over several years, however, neglected machinery degrades silently, turning minor wear into catastrophic plant shutdowns.\n\nE. Consequently, what looks like disciplined cost control in year one frequently becomes an existential balance-sheet crisis in year five.",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "BCDAE", isCorrect: true, explanation: "B states the core behavior (deferring maintenance) → C ('this deferral') shows short-term gain → D ('however') pivots to long-term degradation → A ('these hidden liabilities') notes executive exit → E ('Consequently') delivers the final takeaway." },
+      { label: "B", text: "CBDAE", isCorrect: false, explanation: "C starts with 'this deferral', which requires B as its antecedent." },
+      { label: "C", text: "BDCAB", isCorrect: false, explanation: "Repeats B and drops E; also breaks B→C ('this deferral')." },
+      { label: "D", text: "BCADE", isCorrect: false, explanation: "A refers to 'these hidden maintenance liabilities' before D even introduces machinery degradation." },
+      { label: "E", text: "BDCAE", isCorrect: false, explanation: "Breaks the immediate pronoun link between B ('defer routine maintenance') and C ('this deferral')." }
+    ],
+    conceptCard: {
+      title: "PJ: Demonstrative Pronoun Links",
+      rule: "Words like 'this deferral', 'these liabilities', and 'such policies' MUST immediately follow the sentence that defines them.",
+      shortcut: "Spot B ('defer maintenance') → C ('this deferral') for mandatory pair BC, and D ('degrades silently') → A ('these hidden liabilities') for pair DA. BC + DA = BCDAE.",
+      example: "defer maintenance (B) → this deferral (C)"
+    }
+  },
+  // 12. Multi-Blank FIB 1
+  {
+    id: "off_fib1", topic: "Fill in the Blanks", subtopic: "Contextual Multi-Blank FIB", passage: "",
+    stem: "Select the option that best fills the three blanks in the paragraph below.\n\nWhile the regulator's new disclosure rules were hailed as a ________ (1) step toward transparency, veteran analysts remained ________ (2), noting that complex footnotes often ________ (3) rather than illuminate material risks.",
+    targetTimeSec: 55,
+    options: [
+      { label: "A", text: "retrograde ; sanguine ; clarify", isCorrect: false, explanation: "'Hailed as' requires a positive word for (1), not 'retrograde' (backward); (3) must contrast with 'illuminate', not match it ('clarify')." },
+      { label: "B", text: "salutary ; skeptical ; obfuscate", isCorrect: true, explanation: "(1) 'salutary' (beneficial) fits 'hailed as'; (2) 'skeptical' fits the 'While' contrast; (3) 'obfuscate' (obscure) directly contrasts with 'illuminate'." },
+      { label: "C", text: "cursory ; jubilant ; obscure", isCorrect: false, explanation: "'Cursory' (superficial) clashes with 'hailed as', and 'jubilant' breaks the contrast set up by 'While'." },
+      { label: "D", text: "landmark ; credulous ; conceal", isCorrect: false, explanation: "'Credulous' means overly gullible, which contradicts 'veteran analysts' pointing out hidden footnote tricks." },
+      { label: "E", text: "banal ; wary ; elucidate", isCorrect: false, explanation: "'Banal' (dull) clashes with 'hailed as', and 'elucidate' (explain) is a synonym of 'illuminate' rather than its opposite." }
+    ],
+    conceptCard: {
+      title: "Multi-Blank FIB: Polarity + Constrained Blank",
+      rule: "Never solve Blank 1 first if Blank 3 is locked by a contrast word ('rather than').",
+      shortcut: "Blank 3 says '___ rather than illuminate' → must mean 'hide/confuse' (obfuscate/obscure/conceal). That kills A & E instantly. Then 'While hailed as (+) ... remained (-)' locks B.",
+      example: "'___ rather than illuminate' → opposite of illuminate = obfuscate"
+    }
+  },
+  // 13. Multi-Blank FIB 2
+  {
+    id: "off_fib2", topic: "Fill in the Blanks", subtopic: "Contextual Multi-Blank FIB", passage: "",
+    stem: "Select the option that best fills the three blanks in the paragraph below.\n\nFar from being a ________ (1) observer of political upheaval, the novelist used satire to ________ (2) the hypocrisy of elites, earning both fierce ________ (3) from censors and enduring admiration from readers.",
+    targetTimeSec: 55,
+    options: [
+      { label: "A", text: "detached ; skewer ; opprobrium", isCorrect: true, explanation: "'Far from detached' = engaged; 'skewer' = sharply criticize via satire; 'opprobrium' (harsh criticism) contrasts cleanly with 'admiration'." },
+      { label: "B", text: "partisan ; extol ; acrimony", isCorrect: false, explanation: "Satire does not 'extol' (praise) hypocrisy." },
+      { label: "C", text: "disinterested ; endorse ; censure", isCorrect: false, explanation: "Satire exposes hypocrisy; it does not 'endorse' it." },
+      { label: "D", text: "zealous ; lampoon ; plaudits", isCorrect: false, explanation: "Censors would not give 'plaudits' (praise) in contrast to readers' admiration." },
+      { label: "E", text: "aloof ; mollify ; reverence", isCorrect: false, explanation: "'Mollify' (soothe) and 'reverence' (deep respect from censors) invert the sentence's logic." }
+    ],
+    conceptCard: {
+      title: "FIB: Pivot Signals ('Far from', 'both X and Y')",
+      rule: "'Far from X' flips polarity. 'Both [from censors] and [admiration from readers]' signals an antagonistic pair.",
+      shortcut: "Check Blank 2 first: what does satire do to 'hypocrisy'? It attacks/mocks it ('skewer' or 'lampoon'). Only A & D survive. Censors don't give 'plaudits' (D) → Answer A.",
+      example: "satire + hypocrisy → skewer (✓), extol/endorse (✗)"
+    }
+  },
+  // 14-16. Short Abstract RC (3 Qs)
+  {
+    id: "off_rc1", topic: "Reading Comprehension", subtopic: "Abstract RC — Central Thesis",
+    passage: "Modern economics treats time as a uniform, fungible currency: an hour saved on a commute is assumed to hold the same value as an hour gained in a quiet evening. Yet human experience stubbornly resists this arithmetic. Sociologists distinguish between 'clock time'—divisible, measurable, and standardized for industrial coordination—and 'kairos', the qualitative sense of opportune, unhurried duration in which deep reflection or genuine intimacy occurs.\n\nDigital productivity tools promise to liberate us by shaving minutes off routine tasks, but they achieve this by fragmenting the day into ever-smaller micro-intervals. The paradox is stark: we accumulate dozens of 'saved' five-minute slivers while losing the contiguous two-hour stretches required for creative synthesis. Efficiency optimizes clock time precisely by cannibalizing kairos.",
+    stem: "Which of the following best captures the central paradox highlighted by the author?",
+    targetTimeSec: 90,
+    options: [
+      { label: "A", text: "Industrial coordination requires more hours of labor today than in previous centuries.", isCorrect: false, explanation: "Not mentioned: the passage discusses fragmentation of time, not total working hours across centuries." },
+      { label: "B", text: "Tools designed to save small units of measurable time inadvertently destroy the uninterrupted time needed for deep thought.", isCorrect: true, explanation: "Accurately synthesizes paragraph 2: saving 'five-minute slivers' destroys 'contiguous two-hour stretches' (optimizing clock time cannibalizes kairos)." },
+      { label: "C", text: "Economists have abandoned clock time in favor of qualitative sociological models.", isCorrect: false, explanation: "Direct reversal: paragraph 1 says modern economics still treats time as uniform currency." },
+      { label: "D", text: "Commuting is inherently more valuable than spending an unhurried evening.", isCorrect: false, explanation: "Distortion: the author critiques equating them, never claiming commuting is superior." },
+      { label: "E", text: "Creative synthesis can only happen when all digital technology is permanently discarded.", isCorrect: false, explanation: "Extreme trap ('only', 'permanently discarded') unsupported by the text." }
+    ],
+    conceptCard: {
+      title: "XAT RC: Central Paradox",
+      rule: "XAT abstract RCs almost always pivot in the second paragraph around a conceptual contrast (here: Clock Time vs. Kairos).",
+      shortcut: "Read the final sentence of the passage—XAT authors often crystallize the thesis there ('Efficiency optimizes clock time precisely by cannibalizing kairos').",
+      example: "Clock time (quantity) ↑  →  Kairos (contiguous quality) ↓"
+    }
+  },
+  {
+    id: "off_rc2", topic: "Reading Comprehension", subtopic: "Abstract RC — Author's Attitude",
+    passage: "Modern economics treats time as a uniform, fungible currency: an hour saved on a commute is assumed to hold the same value as an hour gained in a quiet evening. Yet human experience stubbornly resists this arithmetic. Sociologists distinguish between 'clock time'—divisible, measurable, and standardized for industrial coordination—and 'kairos', the qualitative sense of opportune, unhurried duration in which deep reflection or genuine intimacy occurs.\n\nDigital productivity tools promise to liberate us by shaving minutes off routine tasks, but they achieve this by fragmenting the day into ever-smaller micro-intervals. The paradox is stark: we accumulate dozens of 'saved' five-minute slivers while losing the contiguous two-hour stretches required for creative synthesis. Efficiency optimizes clock time precisely by cannibalizing kairos.",
+    stem: "Why does the author use the word 'cannibalizing' in the final sentence?",
+    targetTimeSec: 70,
+    options: [
+      { label: "A", text: "To suggest that digital tools are physically harmful to human biology.", isCorrect: false, explanation: "Over-literal reading of a metaphor." },
+      { label: "B", text: "To emphasize that gains in measurable efficiency directly consume and deplete the qualitative time they claim to create.", isCorrect: true, explanation: "Captures the exact metaphorical force: clock-time optimization feeds on the very thing (kairos) it promises to liberate." },
+      { label: "C", text: "To argue that industrial coordination should be replaced by pre-industrial schedules.", isCorrect: false, explanation: "Prescriptive leap not made by the author." },
+      { label: "D", text: "To imply that sociologists and economists are locked in an unproductive academic feud.", isCorrect: false, explanation: "Misidentifies the subject of the metaphor (efficiency vs. kairos, not academics)." },
+      { label: "E", text: "To mock workers who rely on commutes for deep reflection.", isCorrect: false, explanation: "Unsupported tone and target." }
+    ],
+    conceptCard: {
+      title: "XAT RC: Metaphorical Diction",
+      rule: "When XAT asks why an author chose a vivid verb ('cannibalizing'), translate the metaphor into the passage's core conceptual tension.",
+      shortcut: "Reject overly literal readings (A) and extreme prescriptions (C). Pick the option that maps the metaphor directly onto the two nouns it connects.",
+      example: "A cannibalizes B = A grows by consuming B itself."
+    }
+  },
+  {
+    id: "off_rc3", topic: "Reading Comprehension", subtopic: "Abstract RC — Application",
+    passage: "Modern economics treats time as a uniform, fungible currency: an hour saved on a commute is assumed to hold the same value as an hour gained in a quiet evening. Yet human experience stubbornly resists this arithmetic. Sociologists distinguish between 'clock time'—divisible, measurable, and standardized for industrial coordination—and 'kairos', the qualitative sense of opportune, unhurried duration in which deep reflection or genuine intimacy occurs.\n\nDigital productivity tools promise to liberate us by shaving minutes off routine tasks, but they achieve this by fragmenting the day into ever-smaller micro-intervals. The paradox is stark: we accumulate dozens of 'saved' five-minute slivers while losing the contiguous two-hour stretches required for creative synthesis. Efficiency optimizes clock time precisely by cannibalizing kairos.",
+    stem: "Which of the following workplace policies would the author MOST likely endorse as a remedy to the problem described?",
+    targetTimeSec: 75,
+    options: [
+      { label: "A", text: "Installing automated trackers that measure employee output in five-minute increments.", isCorrect: false, explanation: "Directly worsens the problem by fragmenting the day into micro-intervals." },
+      { label: "B", text: "Replacing one 60-minute weekly meeting with twelve 5-minute daily check-ins.", isCorrect: false, explanation: "Classic fragmentation—destroys contiguous stretches." },
+      { label: "C", text: "Protecting uninterrupted, notification-free three-hour blocks each morning for deep work.", isCorrect: true, explanation: "Directly restores the 'contiguous stretches required for creative synthesis' (kairos)." },
+      { label: "D", text: "Paying employees strictly by the number of emails answered per hour.", isCorrect: false, explanation: "Optimizes uniform clock time at the expense of deep reflection." },
+      { label: "E", text: "Eliminating all standardized deadlines across industrial supply chains.", isCorrect: false, explanation: "Extreme overcorrection; the author acknowledges clock time is useful for industrial coordination." }
+    ],
+    conceptCard: {
+      title: "XAT RC: Analogical Application",
+      rule: "Map the author's diagnosis (problem = fragmented micro-intervals; needed = contiguous blocks) onto a real-world scenario.",
+      shortcut: "Ask: 'Which option increases contiguous duration (kairos) instead of slicing clock time?' Only C does.",
+      example: "Problem: 5-min slivers  →  Remedy: Protected 3-hour blocks."
+    }
+  },
+  // 17-18. Short Poem (2 Qs)
+  {
+    id: "off_pm1", topic: "Poem", subtopic: "Poem — Central Metaphor",
+    passage: "We built a lighthouse on the inland plain,\nWhere no tide reaches and no vessel steers,\nAnd polished every lens against the rain,\nTo guard against imaginary fears.\n\nThe beam sweeps nightly over fields of wheat,\nA dazzling arc that illuminates no shore;\nYet still we climb the winding iron stair,\nAfraid to ask what we are watching for.",
+    stem: "What does the 'lighthouse on the inland plain' primarily symbolize in the poem?",
+    targetTimeSec: 80,
+    options: [
+      { label: "A", text: "Humanity's triumph over agricultural droughts through modern engineering.", isCorrect: false, explanation: "Over-literal reading of 'fields of wheat' and 'lighthouse'." },
+      { label: "B", text: "Elaborate, ritualized vigilance maintained out of habit and anxiety despite having no real purpose.", isCorrect: true, explanation: "Captures every image: 'no tide reaches', 'imaginary fears', 'illuminates no shore', and 'afraid to ask what we are watching for'." },
+      { label: "C", text: "A nostalgic longing for maritime travel among rural farmers.", isCorrect: false, explanation: "Invents nostalgia; the poem's tone is ironic and anxious, not nostalgic." },
+      { label: "D", text: "The courage required to prepare for unforeseen coastal disasters.", isCorrect: false, explanation: "Inverts the irony: the fears are explicitly called 'imaginary' and the plain has 'no shore'." },
+      { label: "E", text: "The beauty of solitary contemplation high above everyday life.", isCorrect: false, explanation: "Misses the futility and fear in the final line." }
+    ],
+    conceptCard: {
+      title: "XAT Poem: Decode the Central Irony",
+      rule: "XAT poems almost never test literal scenery; they test a psychological or social irony built into an absurd image.",
+      shortcut: "Pair the absurd image ('lighthouse on a plain') with the emotional anchor ('imaginary fears', 'afraid to ask'). That immediately yields 'pointless vigilance out of habit/anxiety'.",
+      example: "Lighthouse (protection) + Inland plain (no sea) = Futile vigilance."
+    }
+  },
+  {
+    id: "off_pm2", topic: "Poem", subtopic: "Poem — Final Line Nuance",
+    passage: "We built a lighthouse on the inland plain,\nWhere no tide reaches and no vessel steers,\nAnd polished every lens against the rain,\nTo guard against imaginary fears.\n\nThe beam sweeps nightly over fields of wheat,\nA dazzling arc that illuminates no shore;\nYet still we climb the winding iron stair,\nAfraid to ask what we are watching for.",
+    stem: "The closing line—'Afraid to ask what we are watching for'—most strongly implies that the speakers:",
+    targetTimeSec: 70,
+    options: [
+      { label: "A", text: "Expect a sudden flood to submerge the inland plain at any moment.", isCorrect: false, explanation: "Contradicts 'imaginary fears' and 'no tide reaches'." },
+      { label: "B", text: "Persist in a meaningless routine because questioning it would expose the emptiness of their effort.", isCorrect: true, explanation: "Directly explains why they are 'afraid to ask': confronting the question would reveal that their polished, exhausting ritual serves no real purpose." },
+      { label: "C", text: "Have forgotten how to operate the lighthouse lens.", isCorrect: false, explanation: "Contradicted by 'polished every lens' and 'dazzling arc'." },
+      { label: "D", text: "Are physically exhausted by the height of the iron staircase.", isCorrect: false, explanation: "Reduces a psychological fear ('afraid to ask') to mere physical fatigue." },
+      { label: "E", text: "Are legally compelled by local authorities to keep the beam lit.", isCorrect: false, explanation: "Introduces external authorities not present in the poem." }
+    ],
+    conceptCard: {
+      title: "XAT Poem: Psychological Anchor",
+      rule: "Closing lines in XAT poems usually shift from external description to internal human psychology.",
+      shortcut: "Kill options that invent outside characters (authorities) or reduce psychological dread to physical tiredness.",
+      example: "'Afraid to ask' = fear of confronting the meaninglessness of the ritual."
+    }
+  }
+];
+
+const PRACTICE_TOPICS = [
+  { id: "trap1", label: "Redundant Prepositions (Trap 1)", cat: "Grammar" },
+  { id: "trap2", label: "Subject-Verb Agreement (Trap 2)", cat: "Grammar" },
+  { id: "trap3", label: "Dangling & Misplaced Modifiers (Trap 3)", cat: "Grammar" },
+  { id: "trap4", label: "Parallelism & Comparisons (Trap 4)", cat: "Grammar" },
+  { id: "trap5", label: "Conjunctions, Conditionals & Pronouns (Trap 5)", cat: "Grammar" },
+  { id: "mixed_g", label: "Mixed XAT Grammar Grids", cat: "Grammar" },
+  { id: "cr", label: "Critical Reasoning (Inference / Weaken / Assumption / Paradox)", cat: "Critical Reasoning" },
+  { id: "pj", label: "Para Jumbles (5-Option)", cat: "Para Jumbles" },
+  { id: "fib", label: "Contextual Multi-Blank FIBs", cat: "Fill in the Blanks" },
+  { id: "rc", label: "Reading Comprehension (Abstract)", cat: "Reading Comprehension" },
+  { id: "poem", label: "Poem Comprehension", cat: "Poem" }
+];
+
+/* ==================== APPLICATION STATE ==================== */
+const state = {
+  view: "launch",
+  apiKey: localStorage.getItem("xat_api_key") || "",
+  modelId: localStorage.getItem("xat_model_id") || "gemini-3.5-flash-lite",
+  demoMode: localStorage.getItem("xat_demo_mode") === "true",
+  ghToken: localStorage.getItem("xat_gh_token") || "",
+  gistId: localStorage.getItem("xat_gist_id") || "",
+  mode3Quick: false,
+  practice: {
+    topics: ["trap1", "trap2"],
+    count: 5,
+    difficulty: "XAT Standard"
+  },
+  history: JSON.parse(localStorage.getItem("xat_history_v1") || "[]"),
+  historyFilter: "all",
+  activeSession: null,
+  analysisSession: null,
+  analysisFilter: "all",
+  timerId: null,
+  qStartTs: null
+};
+
+/* ==================== INITIALIZATION ==================== */
+function init() {
+  document.getElementById("cfg-api-key").value = state.apiKey;
+  document.getElementById("cfg-model-id").value = state.modelId;
+  document.getElementById("cfg-gh-token").value = state.ghToken;
+  document.getElementById("cfg-gist-id").value = state.gistId;
+  document.getElementById("toggle-demo-mode").checked = state.demoMode || !state.apiKey;
+  renderPracticeTopics();
+  updateStatusBadges();
+
+  // Safe PWA Service Worker registration on HTTP/HTTPS
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+
+function updateStatusBadges() {
+  const dot = document.getElementById("header-dot");
+  const txt = document.getElementById("header-status");
+  const mBadge = document.getElementById("launch-model-badge");
+  const gBadge = document.getElementById("gist-sync-badge");
+
+  mBadge.textContent = state.modelId;
+  const usingLive = Boolean(state.apiKey) && !state.demoMode;
+  if (usingLive) {
+    dot.className = "dot ok";
+    txt.textContent = state.gistId ? "Live + Synced" : "Gemini Live";
+  } else {
+    dot.className = "dot";
+    txt.textContent = "Offline Demo";
+  }
+
+  if (state.ghToken && state.gistId) {
+    gBadge.className = "badge badge-emerald";
+    gBadge.textContent = "Linked: " + state.gistId.slice(0, 8) + "…";
+  } else {
+    gBadge.className = "badge";
+    gBadge.textContent = "Not Linked";
+  }
+}
+
+/* ==================== NAVIGATION ==================== */
+function switchView(name) {
+  if (state.activeSession && name !== "cbt") {
+    showToast("Submit or finish your active test first.");
+    return;
+  }
+  state.view = name;
+  ["launch", "cbt", "analysis", "history", "sync"].forEach(v => {
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+  });
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === name);
+  });
+  document.getElementById("main-nav").classList.toggle("hidden", name === "cbt");
+  if (name === "history") renderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.add("hidden"), 3200);
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function esc(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ==================== LAUNCH CONTROLS ==================== */
+function toggleDemoMode(checked) {
+  state.demoMode = checked;
+  localStorage.setItem("xat_demo_mode", String(checked));
+  updateStatusBadges();
+  showToast(checked ? "Instant Offline Demo enabled (18 built-in PYQs)." : (state.apiKey ? "Live Gemini generation enabled." : "Add your Gemini API key in Sync & PWA for live generation."));
+}
+
+function setMode3Quick(isQuick) {
+  state.mode3Quick = isQuick;
+  document.getElementById("m3-full-btn").classList.toggle("active", !isQuick);
+  document.getElementById("m3-quick-btn").classList.toggle("active", isQuick);
+  document.getElementById("mode3-meta").textContent = isQuick ? "13 Qs · 25 mins" : "26 Qs · 50 mins";
+}
+
+function renderPracticeTopics() {
+  const wrap = document.getElementById("practice-topics-wrap");
+  wrap.innerHTML = PRACTICE_TOPICS.map(t => {
+    const active = state.practice.topics.includes(t.id) ? "active" : "";
+    return `<button class="pill ${active}" onclick="togglePracticeTopic('${t.id}')">${esc(t.label)}</button>`;
+  }).join("");
+}
+
+function togglePracticeTopic(id) {
+  const idx = state.practice.topics.indexOf(id);
+  if (idx >= 0) state.practice.topics.splice(idx, 1);
+  else state.practice.topics.push(id);
+  renderPracticeTopics();
+}
+
+function clearPracticeTopics() {
+  state.practice.topics = [];
+  renderPracticeTopics();
+}
+
+function setPracticeCount(c) {
+  state.practice.count = c;
+  document.querySelectorAll("[data-pcount]").forEach(b => b.classList.toggle("active", Number(b.dataset.pcount) === c));
+}
+
+function setPracticeDiff(d) {
+  state.practice.difficulty = d;
+  document.querySelectorAll("[data-pdiff]").forEach(b => b.classList.toggle("active", b.dataset.pdiff === d));
+}
+
+/* ==================== GEMINI API + OFFLINE BANK ENGINE ==================== */
+function parseGeminiJSON(rawText) {
+  let clean = String(rawText || "").trim();
+  clean = clean.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const parsed = JSON.parse(clean);
+  if (Array.isArray(parsed)) return parsed;
+  if (Array.isArray(parsed.questions)) return parsed.questions;
+  throw new Error("Response JSON missing questions array.");
+}
+
+async function fetchGeminiBatch(promptText) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.modelId)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const sys = `You are a senior XAT VALR paper setter. Return ONLY valid JSON matching:
+{"questions":[{"id":"q1","topic":"Grammar|Critical Reasoning|Para Jumbles|Fill in the Blanks|Reading Comprehension|Poem","subtopic":"...","passage":"","stem":"...","targetTimeSec":65,"options":[{"label":"A","text":"...","isCorrect":false,"explanation":"Exact reason why A is right or wrong"},{"label":"B","text":"...","isCorrect":true,"explanation":"..."},{"label":"C","text":"...","isCorrect":false,"explanation":"..."},{"label":"D","text":"...","isCorrect":false,"explanation":"..."},{"label":"E","text":"...","isCorrect":false,"explanation":"..."}],"conceptCard":{"title":"...","rule":"...","shortcut":"...","example":"..."}}]}
+STRICT RULES:
+- Exactly 5 options (A-E), exactly ONE isCorrect:true.
+- Grammar questions MUST use XAT A-F multi-sentence grids separated by \\n\\n.
+- Para Jumbles MUST separate sentences A-E with \\n\\n and provide 5 sequence options.
+- RC/Poem questions MUST include the full passage/poem in "passage" with \\n\\n between paragraphs/stanzas.
+- Every single option A-E MUST have a specific explanation of why it is right or wrong.`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptText }] }],
+      systemInstruction: { parts: [{ text: sys }] },
+      generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  return parseGeminiJSON(text);
+}
+
+function getOfflineSubset(filterFn, count) {
+  const pool = OFFLINE_BANK.filter(filterFn);
+  const src = pool.length ? pool : OFFLINE_BANK;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const base = src[i % src.length];
+    out.push(JSON.parse(JSON.stringify({ ...base, id: `${base.id}_${i}` })));
+  }
+  return out;
+}
+
+function setLoader(show, msg, pct) {
+  document.getElementById("loading-modal").classList.toggle("hidden", !show);
+  if (msg) document.getElementById("loading-msg").textContent = msg;
+  if (pct != null) document.getElementById("loading-bar").style.width = pct + "%";
+}
+
+async function runBatchesOrOffline({ title, type, mode, timed, durationSec, isFullXAT, batches, offlineFilter, targetCount }) {
+  const useOffline = state.demoMode || !state.apiKey.trim();
+  if (useOffline) {
+    const qs = getOfflineSubset(offlineFilter, targetCount);
+    startSessionObject({ title: title + " (Offline Bank)", type, mode, timed, durationSec, isFullXAT, questions: qs });
+    return;
+  }
+
+  setLoader(true, `Generating Batch 1/${batches.length}: ${batches[0].label}...`, 15);
+  try {
+    let completed = 0;
+    const results = await Promise.all(batches.map(async (b) => {
+      const qs = await fetchGeminiBatch(b.prompt);
+      completed++;
+      setLoader(true, `Completed ${completed}/${batches.length} batches (${b.label})...`, Math.round((completed / batches.length) * 90) + 5);
+      return qs;
+    }));
+    const flat = results.flat().map((q, idx) => ({
+      id: q.id || `q_${idx + 1}`,
+      topic: q.topic || "VALR",
+      subtopic: q.subtopic || "",
+      passage: q.passage || "",
+      stem: q.stem || q.question || "",
+      targetTimeSec: Number(q.targetTimeSec) || 65,
+      options: (q.options || []).slice(0, 5),
+      conceptCard: q.conceptCard || { title: q.topic || "Concept", rule: "Apply strict XAT elimination.", shortcut: "Eliminate extreme distractors.", example: "N/A" }
+    }));
+    setLoader(false);
+    startSessionObject({ title, type, mode, timed, durationSec, isFullXAT, questions: flat });
+  } catch (err) {
+    setLoader(false);
+    showToast(`Gemini API error (${err.message}). Falling back to Offline Demo bank.`);
+    const qs = getOfflineSubset(offlineFilter, targetCount);
+    startSessionObject({ title: title + " (Offline Fallback)", type, mode, timed, durationSec, isFullXAT, questions: qs });
+  }
+}
+
+/* ==================== LAUNCH SECTIONAL & PRACTICE ==================== */
+function launchSectional(mode) {
+  if (mode === "mode1") {
+    runBatchesOrOffline({
+      title: "Mode 1: Non-RC / Non-Poem / Non-CR",
+      type: "sectional", mode: "Mode 1", timed: true, durationSec: 18 * 60, isFullXAT: false, targetCount: 10,
+      offlineFilter: q => ["Grammar", "Para Jumbles", "Fill in the Blanks"].includes(q.topic),
+      batches: [
+        { label: "Grammar Grids", prompt: "Generate 5 tough XAT PYQ-style Grammar A-F error-spotting grid questions covering redundant prepositions, SVA, modifiers, parallelism, and correlatives." },
+        { label: "PJ & Multi-Blank FIBs", prompt: "Generate 5 tough XAT PYQ-style questions: 2 five-option Para Jumbles and 3 Contextual Multi-Blank Fill in the Blanks." }
+      ]
+    });
+  } else if (mode === "mode2") {
+    runBatchesOrOffline({
+      title: "Mode 2: Non-RC / Non-Poem (+ CR)",
+      type: "sectional", mode: "Mode 2", timed: true, durationSec: 28 * 60, isFullXAT: false, targetCount: 15,
+      offlineFilter: q => !["Reading Comprehension", "Poem"].includes(q.topic),
+      batches: [
+        { label: "Critical Reasoning", prompt: "Generate 5 tough XAT PYQ-style Critical Reasoning questions (Inference, Necessary Assumption, Weaken, Resolve Paradox)." },
+        { label: "Grammar Grids", prompt: "Generate 5 tough XAT PYQ-style Grammar A-F sentence grid questions across the 10 recurring XAT grammar traps." },
+        { label: "PJ & Multi-Blank FIBs", prompt: "Generate 5 tough XAT PYQ-style questions: 2 five-option Para Jumbles and 3 Contextual Multi-Blank FIBs." }
+      ]
+    });
+  } else {
+    const isQuick = state.mode3Quick;
+    if (isQuick) {
+      runBatchesOrOffline({
+        title: "Mode 3: Quick Full XAT VALR (13 Qs)",
+        type: "sectional", mode: "Mode 3 Quick", timed: true, durationSec: 25 * 60, isFullXAT: false, targetCount: 13,
+        offlineFilter: () => true,
+        batches: [
+          { label: "RC & Poem", prompt: "Generate 5 XAT PYQ-style comprehension questions: 1 dense abstract RC passage (3 Qs, include passage in each) and 1 metaphorical Poem (2 Qs, include poem in each)." },
+          { label: "CR, Grammar, PJ & FIB", prompt: "Generate 8 tough XAT PYQ-style questions: 2 Critical Reasoning, 2 Grammar A-F grids, 2 five-option Para Jumbles, and 2 Multi-Blank FIBs." }
+        ]
+      });
+    } else {
+      runBatchesOrOffline({
+        title: "Mode 3: Full XAT VALR (26 Qs)",
+        type: "sectional", mode: "Full XAT", timed: true, durationSec: 50 * 60, isFullXAT: true, targetCount: 18,
+        offlineFilter: () => true,
+        batches: [
+          { label: "RC Passages 1 & 2", prompt: "Generate 6 XAT PYQ-style Reading Comprehension questions from 2 distinct dense abstract passages (3 Qs per passage; include exact passage text in each question)." },
+          { label: "RC Passage 3 & Poem", prompt: "Generate 5 XAT PYQ-style questions: 1 dense abstract RC passage (3 Qs) and 1 metaphorical Poem (2 Qs). Include full passage/poem text in each question." },
+          { label: "CR & Grammar Grids", prompt: "Generate 8 tough XAT PYQ-style questions: 4 Critical Reasoning (Inference, Weaken, Assumption, Paradox) and 4 Grammar A-F error-spotting grids." },
+          { label: "Para Jumbles & FIBs", prompt: "Generate 7 tough XAT PYQ-style questions: 3 five-option Para Jumbles and 4 Contextual Multi-Blank FIBs." }
+        ]
+      });
+    }
+  }
+}
+
+function launchPractice() {
+  if (!state.practice.topics.length) {
+    showToast("Select at least one topic pill to practice.");
+    return;
+  }
+  const chosen = PRACTICE_TOPICS.filter(t => state.practice.topics.includes(t.id));
+  const cats = [...new Set(chosen.map(c => c.cat))];
+  const labels = chosen.map(c => c.label).join(", ");
+  const count = state.practice.count;
+  const diff = state.practice.difficulty;
+
+  const batches = count <= 7
+    ? [{ label: "Practice Set", prompt: `Generate ${count} ${diff} XAT PYQ-style questions across: ${labels}.` }]
+    : [
+        { label: "Batch 1/2", prompt: `Generate ${Math.ceil(count / 2)} ${diff} XAT PYQ-style questions across: ${labels}.` },
+        { label: "Batch 2/2", prompt: `Generate ${Math.floor(count / 2)} more distinct ${diff} XAT PYQ-style questions across: ${labels}.` }
+      ];
+
+  runBatchesOrOffline({
+    title: `Practice: ${chosen.length === 1 ? chosen[0].label : chosen.length + " Topics"}`,
+    type: "practice", mode: diff, timed: false, durationSec: 0, isFullXAT: false, targetCount: count,
+    offlineFilter: q => cats.includes(q.topic),
+    batches
+  });
+}
+
+/* ==================== CBT WORKSPACE ==================== */
+function startSessionObject({ title, type, mode, timed, durationSec, isFullXAT, questions }) {
+  state.activeSession = {
+    id: "sess_" + Date.now(),
+    title, type, mode, timed, durationSec, isFullXAT,
+    remainingSec: durationSec,
+    elapsedSec: 0,
+    idx: 0,
+    questions,
+    responses: questions.map(() => ({ selected: null, marked: false, visited: false, timeSec: 0 }))
+  };
+  state.activeSession.responses[0].visited = true;
+  state.qStartTs = Date.now();
+
+  switchView("cbt");
+  document.getElementById("cbt-title").textContent = title;
+  document.getElementById("cbt-mode-badge").textContent = timed ? "Timed CBT" : "Untimed Practice";
+  renderCBT();
+
+  clearInterval(state.timerId);
+  state.timerId = setInterval(() => {
+    if (!state.activeSession) return;
+    state.activeSession.elapsedSec++;
+    if (state.activeSession.timed) {
+      state.activeSession.remainingSec--;
+      document.getElementById("cbt-timer").textContent = fmtTime(state.activeSession.remainingSec);
+      if (state.activeSession.remainingSec <= 0) finalizeSession();
+    } else {
+      document.getElementById("cbt-timer").textContent = fmtTime(state.activeSession.elapsedSec);
+    }
+  }, 1000);
+  document.getElementById("cbt-timer").textContent = fmtTime(timed ? durationSec : 0);
+}
+
+function flushQTime() {
+  if (!state.activeSession || !state.qStartTs) return;
+  const delta = (Date.now() - state.qStartTs) / 1000;
+  state.activeSession.responses[state.activeSession.idx].timeSec += delta;
+  state.qStartTs = Date.now();
+}
+
+function renderCBT() {
+  const s = state.activeSession;
+  const q = s.questions[s.idx];
+  const r = s.responses[s.idx];
+
+  document.getElementById("cbt-progress").textContent = `Q ${s.idx + 1} / ${s.questions.length}`;
+  document.getElementById("cbt-topic").textContent = q.topic;
+  document.getElementById("cbt-subtopic").textContent = q.subtopic;
+
+  const pEl = document.getElementById("cbt-passage");
+  if (q.passage && q.passage.trim()) {
+    pEl.classList.remove("hidden");
+    pEl.textContent = q.passage;
+  } else {
+    pEl.classList.add("hidden");
+  }
+
+  document.getElementById("cbt-stem").textContent = q.stem;
+  document.getElementById("cbt-options").innerHTML = q.options.map(o => {
+    const sel = r.selected === o.label ? "selected" : "";
+    return `<button class="opt-card ${sel}" onclick="pickOption('${o.label}')">
+      <span class="opt-letter">${esc(o.label)}</span>
+      <span style="font-size:13.5px;padding-top:2px;">${esc(o.text)}</span>
+    </button>`;
+  }).join("");
+
+  document.getElementById("btn-prev").disabled = s.idx === 0;
+  renderPalettes();
+}
+
+function renderPalettes() {
+  const s = state.activeSession;
+  const html = s.responses.map((r, i) => {
+    let cls = "";
+    if (r.selected && r.marked) cls = "answered-marked";
+    else if (r.selected) cls = "answered";
+    else if (r.marked) cls = "marked";
+    else if (r.visited) cls = "skipped";
+    if (i === s.idx) cls += " current";
+    return `<button class="pal-btn ${cls}" onclick="jumpQ(${i})">${i + 1}</button>`;
+  }).join("");
+  document.getElementById("palette-desktop").innerHTML = html;
+  document.getElementById("palette-mobile").innerHTML = html;
+}
+
+function pickOption(lbl) {
+  state.activeSession.responses[state.activeSession.idx].selected = lbl;
+  renderCBT();
+}
+
+function clearResponse() {
+  const r = state.activeSession.responses[state.activeSession.idx];
+  r.selected = null; r.marked = false;
+  renderCBT();
+}
+
+function jumpQ(i) {
+  flushQTime();
+  state.activeSession.idx = i;
+  state.activeSession.responses[i].visited = true;
+  renderCBT();
+  document.getElementById("palette-modal").classList.add("hidden");
+}
+
+function moveQ(delta) {
+  const next = state.activeSession.idx + delta;
+  if (next >= 0 && next < state.activeSession.questions.length) jumpQ(next);
+}
+
+function saveAndNext() {
+  if (state.activeSession.idx + 1 < state.activeSession.questions.length) moveQ(1);
+  else openSubmitModal();
+}
+
+function markAndNext() {
+  state.activeSession.responses[state.activeSession.idx].marked = true;
+  if (state.activeSession.idx + 1 < state.activeSession.questions.length) moveQ(1);
+  else { renderPalettes(); openSubmitModal(); }
+}
+
+function togglePaletteDrawer() {
+  document.getElementById("palette-modal").classList.toggle("hidden");
+}
+
+function openSubmitModal() {
+  const r = state.activeSession.responses;
+  const ans = r.filter(x => x.selected).length;
+  const mk = r.filter(x => x.marked).length;
+  const sk = r.length - ans;
+  document.getElementById("submit-stats").innerHTML = `
+    <div><div class="mono" style="font-size:18px;font-weight:700;color:var(--cyan);">${ans}</div><div style="font-size:11px;color:var(--muted);">Answered</div></div>
+    <div><div class="mono" style="font-size:18px;font-weight:700;color:var(--amber);">${mk}</div><div style="font-size:11px;color:var(--muted);">Marked</div></div>
+    <div><div class="mono" style="font-size:18px;font-weight:700;color:var(--rose);">${sk}</div><div style="font-size:11px;color:var(--muted);">Skipped</div></div>
+  `;
+  document.getElementById("submit-modal").classList.remove("hidden");
+}
+
+function closeSubmitModal() {
+  document.getElementById("submit-modal").classList.add("hidden");
+}
+
+/* ==================== SCORING & DEEP ANALYSIS ==================== */
+async function finalizeSession() {
+  closeSubmitModal();
+  flushQTime();
+  clearInterval(state.timerId);
+
+  const s = state.activeSession;
+  let correct = 0, wrong = 0, skipped = 0;
+
+  const reviewed = s.questions.map((q, i) => {
+    const r = s.responses[i];
+    const rightOpt = q.options.find(o => o.isCorrect) || q.options[0];
+    const status = !r.selected ? "skipped" : (r.selected === rightOpt.label ? "correct" : "wrong");
+    if (status === "correct") correct++;
+    else if (status === "wrong") wrong++;
+    else skipped++;
+    return { ...q, userLabel: r.selected, correctLabel: rightOpt.label, marked: r.marked, timeSec: Math.round(r.timeSec), status };
+  });
+
+  const rawScore = Number((correct - wrong * 0.25).toFixed(2));
+  const skipPenalty = (s.isFullXAT && skipped > 8) ? Number(((skipped - 8) * 0.10).toFixed(2)) : 0;
+  const netScore = Number((rawScore - skipPenalty).toFixed(2));
+  const attempted = correct + wrong;
+  const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+  const record = {
+    id: s.id, title: s.title, type: s.type, mode: s.mode,
+    timestamp: Date.now(), totalTimeSec: s.elapsedSec,
+    totalQs: reviewed.length, correct, wrong, skipped,
+    rawScore, skipPenalty, netScore, accuracy,
+    questions: reviewed
+  };
+
+  state.activeSession = null;
+  state.history = [record, ...state.history];
+  localStorage.setItem("xat_history_v1", JSON.stringify(state.history));
+
+  if (state.ghToken && state.gistId) syncWithGist(false);
+  openAnalysis(record);
+}
+
+function openAnalysis(session) {
+  state.analysisSession = session;
+  state.analysisFilter = "all";
+  switchView("analysis");
+
+  document.getElementById("an-title").textContent = session.title;
+  document.getElementById("an-subtitle").textContent = `${new Date(session.timestamp).toLocaleString()} · ${session.type === "sectional" ? "Timed Sectional" : "Untimed Practice"}`;
+
+  const avgSec = session.totalQs ? Math.round(session.totalTimeSec / session.totalQs) : 0;
+  document.getElementById("an-summary-strip").innerHTML = `
+    <div class="metric-card"><div class="section-label">Net XAT Score</div><div class="metric-val" style="color:var(--cyan);">${session.netScore}</div><div class="metric-sub">+${session.correct} / -${(session.wrong*0.25).toFixed(2)}</div></div>
+    <div class="metric-card"><div class="section-label">Accuracy</div><div class="metric-val" style="color:${session.accuracy>=75?'var(--emerald)':session.accuracy>=50?'var(--amber)':'var(--rose)'};">${session.accuracy}%</div><div class="metric-sub">${session.correct} right · ${session.wrong} wrong</div></div>
+    <div class="metric-card"><div class="section-label">Skipped / Penalty</div><div class="metric-val">${session.skipped}</div><div class="metric-sub">${session.skipPenalty ? `-${session.skipPenalty} (>8 skip)` : "No skip penalty"}</div></div>
+    <div class="metric-card"><div class="section-label">Total Time</div><div class="metric-val">${fmtTime(session.totalTimeSec)}</div><div class="metric-sub">${session.totalQs} questions</div></div>
+    <div class="metric-card"><div class="section-label">Avg Time / Q</div><div class="metric-val">${avgSec}s</div><div class="metric-sub">Target ~65s</div></div>
+  `;
+
+  // Topic Table & Speed-vs-Accuracy Quadrants
+  const tMap = {};
+  let fr = 0, sr = 0, fw = 0, sw = 0;
+  session.questions.forEach(q => {
+    if (!tMap[q.topic]) tMap[q.topic] = { c: 0, att: 0, tot: 0, t: 0 };
+    const x = tMap[q.topic];
+    x.tot++; x.t += q.timeSec;
+    if (q.status === "correct") { x.c++; x.att++; if (q.timeSec <= q.targetTimeSec) fr++; else sr++; }
+    else if (q.status === "wrong") { x.att++; if (q.timeSec <= q.targetTimeSec) fw++; else sw++; }
+  });
+
+  const rows = Object.entries(tMap).map(([topic, d]) => ({
+    topic, ...d, acc: d.att ? Math.round((d.c / d.att) * 100) : 0, avg: Math.round(d.t / d.tot)
+  })).sort((a, b) => a.acc - b.acc);
+
+  document.getElementById("an-topic-tbody").innerHTML = rows.map(r => {
+    const st = r.acc >= 75 ? ["Strong", "badge-emerald"] : r.acc >= 50 ? ["Leaky", "badge-amber"] : ["Critical", "badge-rose"];
+    return `<tr>
+      <td style="font-weight:500;">${esc(r.topic)}</td>
+      <td class="mono" style="color:var(--muted);">${r.c} / ${r.tot}</td>
+      <td class="mono">${r.acc}%</td>
+      <td class="mono" style="color:var(--muted);">${r.avg}s</td>
+      <td><span class="badge ${st[1]}">${st[0]}</span></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("an-quadrants").innerHTML = `
+    <div class="quad-box" style="background:var(--emerald-dim);border-color:rgba(16,185,129,0.3);"><div class="mono" style="font-size:20px;font-weight:700;color:var(--emerald);">${fr}</div><div style="font-size:12px;font-weight:600;">Fast &amp; Right</div><div style="font-size:11px;color:var(--muted);">Mastered</div></div>
+    <div class="quad-box" style="background:var(--cyan-dim);border-color:rgba(34,211,238,0.3);"><div class="mono" style="font-size:20px;font-weight:700;color:var(--cyan);">${sr}</div><div style="font-size:12px;font-weight:600;">Slow &amp; Right</div><div style="font-size:11px;color:var(--muted);">Needs Speed</div></div>
+    <div class="quad-box" style="background:var(--amber-dim);border-color:rgba(245,158,11,0.3);"><div class="mono" style="font-size:20px;font-weight:700;color:var(--amber);">${fw}</div><div style="font-size:12px;font-weight:600;">Fast &amp; Wrong</div><div style="font-size:11px;color:var(--muted);">Trap Victim / Impulsive</div></div>
+    <div class="quad-box" style="background:var(--rose-dim);border-color:rgba(244,63,94,0.3);"><div class="mono" style="font-size:20px;font-weight:700;color:var(--rose);">${sw}</div><div style="font-size:12px;font-weight:600;">Slow &amp; Wrong</div><div style="font-size:11px;color:var(--muted);">Time Sink — Score Killer</div></div>
+  `;
+
+  const leaks = [];
+  if (sw > 0) leaks.push(`1) ${sw} Slow & Wrong time-sink(s)—cut losses earlier when stuck between 2 options.`);
+  if (fw > 0) leaks.push(`${leaks.length + 1}) ${fw} Fast & Wrong trap fall(s)—spend 10 extra seconds running the elimination check.`);
+  if (rows[0] && rows[0].acc < 70) leaks.push(`${leaks.length + 1}) Weakest topic: ${rows[0].topic} (${rows[0].acc}% accuracy). Drill it in Topic Practice.`);
+  document.getElementById("an-insight").textContent = leaks.length ? leaks.slice(0, 2).join(" ") : "Clean execution! Keep pushing speed on dense passages while holding accuracy.";
+
+  setAnalysisFilter("all");
+}
+
+function setAnalysisFilter(f) {
+  state.analysisFilter = f;
+  document.querySelectorAll("[data-af]").forEach(b => b.classList.toggle("active", b.dataset.af === f));
+  renderAnalysisQuestions();
+}
+
+function renderAnalysisQuestions() {
+  const s = state.analysisSession;
+  let items = s.questions.map((q, idx) => ({ q, idx }));
+  if (state.analysisFilter === "wrong") items = items.filter(x => x.q.status === "wrong");
+  else if (state.analysisFilter === "skipped") items = items.filter(x => x.q.status === "skipped");
+  else if (state.analysisFilter === "marked") items = items.filter(x => x.q.marked);
+  else if (state.analysisFilter === "slowest") items = [...items].sort((a, b) => b.q.timeSec - a.q.timeSec).slice(0, 5);
+
+  const wrap = document.getElementById("an-questions-wrap");
+  if (!items.length) {
+    wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No questions match this filter.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = items.map(({ q, idx }) => {
+    const stBadge = q.status === "correct" ? "badge-emerald" : q.status === "wrong" ? "badge-rose" : "";
+    const overtime = q.timeSec > q.targetTimeSec;
+    const optsHtml = q.options.map(o => {
+      const isRight = o.isCorrect;
+      const isPick = q.userLabel === o.label;
+      const cls = isRight ? "is-right" : (isPick ? "is-wrong-pick" : "");
+      const tag = isRight ? `<span class="badge badge-emerald">Correct</span>` : (isPick ? `<span class="badge badge-rose">Your Pick</span>` : "");
+      return `<div class="opt-review ${cls}">
+        <div class="between">
+          <div class="row" style="align-items:flex-start;flex:1;">
+            <span class="opt-letter" style="${isRight?'background:var(--emerald);color:#09090b;border-color:var(--emerald);':isPick?'background:var(--rose);color:#fff;border-color:var(--rose);':''}">${esc(o.label)}</span>
+            <span style="font-size:13px;font-weight:500;padding-top:2px;">${esc(o.text)}</span>
+          </div>
+          ${tag}
+        </div>
+        <div class="opt-exp"><strong style="color:${isRight?'var(--emerald)':'#e4e4e7'};">${isRight?'Why Right:':'Why Wrong:'}</strong> ${esc(o.explanation)}</div>
+      </div>`;
+    }).join("");
+
+    return `<div class="review-row">
+      <div class="card stack" style="gap:14px;">
+        <div class="between" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div class="row" style="gap:8px;">
+            <span class="mono" style="font-weight:700;">Q${idx + 1}</span>
+            <span class="badge ${stBadge}">${q.status.toUpperCase()}</span>
+            <span class="badge">${esc(q.topic)}</span>
+            <span style="font-size:12px;color:var(--muted);">Your: ${q.userLabel || "—"} · Key: ${q.correctLabel}</span>
+          </div>
+          <span class="badge ${overtime ? 'badge-amber' : 'badge-emerald'}">${fmtTime(q.timeSec)} / Target ${q.targetTimeSec}s</span>
+        </div>
+        ${q.passage ? `<div class="passage-box pre-line" style="margin:0;max-height:220px;">${esc(q.passage)}</div>` : ""}
+        <div class="pre-line" style="font-size:14px;">${esc(q.stem)}</div>
+        <div class="stack" style="gap:10px;">${optsHtml}</div>
+      </div>
+
+      <aside class="concept-card stack" style="gap:12px;">
+        <div class="between">
+          <span class="badge badge-cyan">Concept Card</span>
+          <span style="font-size:11px;color:var(--muted);">${esc(q.subtopic || q.topic)}</span>
+        </div>
+        <h3 style="font-size:15px;font-weight:600;">${esc(q.conceptCard.title)}</h3>
+        <div>
+          <div class="section-label" style="margin-bottom:3px;">Core Rule</div>
+          <p style="font-size:12.5px;color:#e4e4e7;">${esc(q.conceptCard.rule)}</p>
+        </div>
+        <div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:10px;">
+          <div class="section-label" style="color:var(--amber);margin-bottom:3px;">10-Second XAT Shortcut</div>
+          <p style="font-size:12px;color:#fef3c7;">${esc(q.conceptCard.shortcut)}</p>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;color:#d4d4d8;">
+          <div class="section-label" style="margin-bottom:3px;">Quick Example</div>
+          ${esc(q.conceptCard.example)}
+        </div>
+      </aside>
+    </div>`;
+  }).join("");
+}
+
+/* ==================== HISTORY ==================== */
+function setHistoryFilter(f) {
+  state.historyFilter = f;
+  document.querySelectorAll("[data-hf]").forEach(b => b.classList.toggle("active", b.dataset.hf === f));
+  renderHistory();
+}
+
+function renderHistory() {
+  let totQs = 0, totC = 0, totAtt = 0;
+  const tAgg = {};
+  state.history.forEach(s => {
+    (s.questions || []).forEach(q => {
+      totQs++;
+      if (!tAgg[q.topic]) tAgg[q.topic] = { c: 0, att: 0 };
+      if (q.status === "correct") { totC++; totAtt++; tAgg[q.topic].c++; tAgg[q.topic].att++; }
+      else if (q.status === "wrong") { totAtt++; tAgg[q.topic].att++; }
+    });
+  });
+  const ovAcc = totAtt ? Math.round((totC / totAtt) * 100) : 0;
+  const weak = Object.entries(tAgg).filter(([,d]) => d.att > 0)
+    .map(([k, d]) => ({ k, acc: Math.round((d.c / d.att) * 100) }))
+    .sort((a, b) => a.acc - b.acc)[0];
+
+  document.getElementById("hist-agg-strip").innerHTML = `
+    <div class="metric-card"><div class="section-label">Total Qs Solved</div><div class="metric-val">${totQs}</div><div class="metric-sub">${state.history.length} saved sessions</div></div>
+    <div class="metric-card"><div class="section-label">Overall Accuracy</div><div class="metric-val" style="color:var(--cyan);">${ovAcc}%</div><div class="metric-sub">${totC} / ${totAtt} attempted</div></div>
+    <div class="metric-card"><div class="section-label">Weakest Topic</div><div class="metric-val" style="font-size:18px;color:var(--rose);">${weak ? esc(weak.k) : "—"}</div><div class="metric-sub">${weak ? weak.acc + "% cumulative accuracy" : "Complete a session"}</div></div>
+  `;
+
+  const list = state.history.filter(s => state.historyFilter === "all" || s.type === state.historyFilter);
+  const el = document.getElementById("hist-list");
+  if (!list.length) {
+    el.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No sessions saved yet.</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(s => `
+    <div class="card card-hover stack" style="gap:10px;justify-content:space-between;">
+      <div>
+        <div class="between">
+          <span class="badge ${s.type==='sectional'?'badge-cyan':''}">${s.type.toUpperCase()}</span>
+          <span class="mono" style="font-size:11px;color:var(--muted);">${new Date(s.timestamp).toLocaleDateString()}</span>
+        </div>
+        <h3 style="font-size:15px;font-weight:600;margin-top:8px;">${esc(s.title)}</h3>
+        <div class="row mono" style="font-size:12px;margin-top:8px;color:var(--muted);">
+          <span style="color:var(--cyan);">Score: ${s.netScore}</span>
+          <span>Acc: ${s.accuracy}%</span>
+          <span>${fmtTime(s.totalTimeSec)}</span>
+        </div>
+      </div>
+      <div class="between" style="padding-top:10px;border-top:1px solid var(--border);">
+        <button class="btn btn-primary btn-sm" onclick="reopenSession('${s.id}')">Review Full Analysis</button>
+        <button class="btn btn-rose btn-sm" onclick="deleteSession('${s.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function reopenSession(id) {
+  const found = state.history.find(s => s.id === id);
+  if (found) openAnalysis(found);
+}
+
+function deleteSession(id) {
+  state.history = state.history.filter(s => s.id !== id);
+  localStorage.setItem("xat_history_v1", JSON.stringify(state.history));
+  renderHistory();
+  if (state.ghToken && state.gistId) syncWithGist(false);
+  showToast("Session deleted.");
+}
+
+/* ==================== SETTINGS, GITHUB GIST SYNC & PWA EXPORT ==================== */
+function saveEngineConfig() {
+  state.apiKey = document.getElementById("cfg-api-key").value.trim();
+  state.modelId = document.getElementById("cfg-model-id").value.trim() || "gemini-3.5-flash-lite";
+  localStorage.setItem("xat_api_key", state.apiKey);
+  localStorage.setItem("xat_model_id", state.modelId);
+  if (state.apiKey) {
+    state.demoMode = false;
+    localStorage.setItem("xat_demo_mode", "false");
+    document.getElementById("toggle-demo-mode").checked = false;
+  }
+  updateStatusBadges();
+  showToast("Engine configuration saved.");
+}
+
+function clearApiKey() {
+  state.apiKey = "";
+  localStorage.removeItem("xat_api_key");
+  document.getElementById("cfg-api-key").value = "";
+  updateStatusBadges();
+  showToast("API key cleared. Switched to Offline Demo.");
+}
+
+async function syncWithGist(interactive) {
+  state.ghToken = document.getElementById("cfg-gh-token").value.trim();
+  state.gistId = document.getElementById("cfg-gist-id").value.trim();
+  localStorage.setItem("xat_gh_token", state.ghToken);
+  localStorage.setItem("xat_gist_id", state.gistId);
+
+  if (!state.ghToken) {
+    if (interactive) showToast("Paste a GitHub Personal Access Token (gist scope) first.");
+    return;
+  }
+
+  const headers = { "Authorization": `token ${state.ghToken}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+  try {
+    if (!state.gistId) {
+      const res = await fetch("https://api.github.com/gists", {
+        method: "POST", headers,
+        body: JSON.stringify({
+          description: "XAT VALR Engine Shared History",
+          public: false,
+          files: { "xat_valr_history.json": { content: JSON.stringify(state.history, null, 2) } }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const created = await res.json();
+      state.gistId = created.id;
+      localStorage.setItem("xat_gist_id", state.gistId);
+      document.getElementById("cfg-gist-id").value = state.gistId;
+      updateStatusBadges();
+      if (interactive) showToast("Private Gist created! Copy the Gist ID to your other device.");
+    } else {
+      const getRes = await fetch(`https://api.github.com/gists/${state.gistId}`, { headers });
+      if (!getRes.ok) throw new Error(`Fetch Gist HTTP ${getRes.status}`);
+      const gist = await getRes.json();
+      const raw = gist.files?.["xat_valr_history.json"]?.content || "[]";
+      const remote = JSON.parse(raw);
+
+      // Two-way merge by session id
+      const mergedMap = new Map();
+      (Array.isArray(remote) ? remote : []).forEach(s => mergedMap.set(s.id, s));
+      state.history.forEach(s => mergedMap.set(s.id, s));
+      state.history = Array.from(mergedMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      localStorage.setItem("xat_history_v1", JSON.stringify(state.history));
+
+      const patchRes = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+        method: "PATCH", headers,
+        body: JSON.stringify({ files: { "xat_valr_history.json": { content: JSON.stringify(state.history, null, 2) } } })
+      });
+      if (!patchRes.ok) throw new Error(`Update Gist HTTP ${patchRes.status}`);
+      updateStatusBadges();
+      if (interactive) showToast(`Two-way sync complete (${state.history.length} total sessions).`);
+    }
+  } catch (err) {
+    if (interactive) showToast(`Gist sync failed: ${err.message}`);
+  }
+}
+
+function downloadBlob(filename, content, mime) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportHistoryJSON() {
+  downloadBlob(`xat_valr_history_${Date.now()}.json`, JSON.stringify(state.history, null, 2), "application/json");
+}
+
+function importHistoryJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const arr = JSON.parse(ev.target.result);
+      if (!Array.isArray(arr)) throw new Error("Invalid JSON");
+      const map = new Map();
+      state.history.forEach(s => map.set(s.id, s));
+      arr.forEach(s => { if (s.id && s.questions) map.set(s.id, s); });
+      state.history = Array.from(map.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      localStorage.setItem("xat_history_v1", JSON.stringify(state.history));
+      showToast(`Imported & merged (${state.history.length} total sessions).`);
+    } catch { showToast("Invalid JSON file."); }
+  };
+  reader.readAsText(file);
+}
+
+function downloadPWAFile(name) {
+  if (name === "manifest.json") {
+    downloadBlob("manifest.json", JSON.stringify({
+      name: "XAT VALR Engine",
+      short_name: "XAT VALR",
+      start_url: "./index.html",
+      display: "standalone",
+      background_color: "#09090b",
+      theme_color: "#09090b",
+      icons: [{ src: "icon-512.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+    }, null, 2), "application/json");
+  } else if (name === "sw.js") {
+    downloadBlob("sw.js", `const CACHE='xat-valr-v1';\nself.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-512.svg']))));\nself.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`, "application/javascript");
+  } else if (name === "icon-512.svg") {
+    downloadBlob("icon-512.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#09090b"/><rect x="24" y="24" width="464" height="464" rx="76" fill="#121216" stroke="#22d3ee" stroke-width="12"/><text x="256" y="305" text-anchor="middle" font-family="monospace" font-weight="700" font-size="185" fill="#22d3ee">XV</text></svg>`, "image/svg+xml");
+  }
+}
+
+init();
+</script>
+</body>
+</html>
