@@ -1,10 +1,10 @@
 {
-  "name": "XAT VALR Engine",
-  "short_name": "XAT VALR",
+  "name": "XAT 2027 Engine",
+  "short_name": "XAT 27",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#090a0d",
+  "theme_color": "#090a0d",
   "icons": [
     {
       "src": "icon-512.svg",
